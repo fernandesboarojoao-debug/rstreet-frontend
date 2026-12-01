@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
+require('./check-public-secrets.cjs').verifyPublicSources(root);
 let scripts = 0;
 for (const name of fs.readdirSync(root)) {
   const file = path.join(root, name);

@@ -25,5 +25,5 @@
   window.addEventListener('resize', () => {
     if (menu.classList.contains('open') && !trigger.getClientRects().length) setOpen(false);
   });
-  window.addEventListener('pageshow', () => setOpen(false));
+  window.addEventListener('pageshow', event => { if (event.persisted) setOpen(false); });
 })();
