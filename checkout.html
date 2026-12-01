@@ -220,7 +220,6 @@
   @media(max-width:560px){
     nav { padding:14px 18px; gap:12px; }
     .nav-logo { font-size:24px; letter-spacing:4px; flex-shrink:0; }
-    nav > a:last-child { display:none; }
     .steps-bar { padding:12px 18px; }
     .step-item { padding:0 8px; }
     .step-sep { width:28px; }
@@ -229,7 +228,7 @@
     .form-card, .order-summary { max-width:calc(100vw - 28px); }
     .form-card, .order-summary { padding:22px; overflow:hidden; }
     .form-card-title { font-size:24px; line-height:1.1; align-items:flex-start; }
-    input, select, .btn-calcular { min-height:44px; font-size:15px; }
+    input, select, .btn-calcular { min-height:44px; font-size:16px; }
     .frete-calc { flex-direction:column; align-items:stretch; }
     .payment-methods { grid-template-columns:1fr; }
     .pay-method { min-height:68px; display:flex; align-items:center; justify-content:center; gap:12px; }
@@ -242,13 +241,16 @@
     .btn-finalizar { min-height:50px; }
     .footer-copy { line-height:1.6; }
   }
+  .nav-return { display:inline-flex; align-items:center; min-height:44px; padding:8px 12px; border:1px solid var(--gold); border-radius:3px; color:var(--gold); text-decoration:none; font-size:13px; }
+  .nav-return:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
 </style>
+<script src="rstreet-shipping.js"></script>
 </head>
 <body>
 
 <nav>
   <a class='nav-logo' href='index.html'>R<span>.</span>Street</a>
-  <a href='carrinho.html' style='color:var(--gray-400);text-decoration:none;font-size:13px;border:1px solid rgba(255,255,255,0.12);padding:8px 18px;border-radius:2px'>← Voltar ao Carrinho</a>
+  <a href="carrinho.html" class="nav-return">← Voltar ao carrinho</a>
 </nav>
 
 <!-- STEPS -->
@@ -310,7 +312,7 @@
         <div class="form-group">
           <label for="f-cep">CEP *</label>
           <div class="frete-calc">
-            <input type="text" id="f-cep" placeholder="00000-000" oninput="maskCEP(this)" maxlength="9">
+            <input type="text" id="f-cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" oninput="maskCEP(this)" maxlength="9">
             <button class="btn-calcular" onclick="buscarCEP()">Buscar</button>
           </div>
         </div>
@@ -343,42 +345,8 @@
       <!-- OPÇÕES DE FRETE -->
       <div style="margin-top:20px">
         <label>Opção de Entrega</label>
-        <div class="frete-loading" id="freteLoading">⏳ Calculando frete...</div>
-        <div class="frete-options" id="freteOptions">
-          <label class="frete-option" onclick="selectFrete(this, 15.90, 'PAC - 8 dias úteis')">
-            <input type="radio" name="frete" value="15.90">
-            <div class="frete-option-label">
-              <span>📦</span>
-              <div>
-                <div>PAC</div>
-                <div class="frete-option-days">8 dias úteis</div>
-              </div>
-            </div>
-            <div class="frete-option-price">R$ 15,90</div>
-          </label>
-          <label class="frete-option" onclick="selectFrete(this, 28.90, 'SEDEX - 2 dias úteis')">
-            <input type="radio" name="frete" value="28.90">
-            <div class="frete-option-label">
-              <span>⚡</span>
-              <div>
-                <div>SEDEX</div>
-                <div class="frete-option-days">2 dias úteis</div>
-              </div>
-            </div>
-            <div class="frete-option-price">R$ 28,90</div>
-          </label>
-          <label class="frete-option" onclick="selectFrete(this, 0, 'Retirada na Loja')">
-            <input type="radio" name="frete" value="0">
-            <div class="frete-option-label">
-              <span>🏪</span>
-              <div>
-                <div>Retirada na Loja</div>
-                <div class="frete-option-days">Av. 9 de Julho, 530</div>
-              </div>
-            </div>
-            <div class="frete-option-price" style="color:var(--green)">Grátis</div>
-          </label>
-        </div>
+        <div class="frete-loading" id="freteLoading" role="status">Consultando frete…</div>
+        <div class="frete-options" id="freteOptions"></div>
       </div>
     </div>
 
@@ -498,21 +466,6 @@ function updateStoreHoursAlert() {
     : `<span>Fechado</span><span><strong>Estamos fechados agora.</strong> A compra pode ser feita normalmente; se o pagamento for aprovado, vamos separar e embalar no próximo horário de funcionamento. Atendimento: ${STORE_HOURS_TEXT}</span>`;
 }
 
-const FRETE_REGRAS = {
-  local: [
-    { nome: 'Retirada na Loja', valor: 0, prazo: 'Av. 9 de Julho, 530', icon: '🏪' },
-    { nome: 'Entrega local', valor: 0, prazo: '1 dia útil', icon: '📦' },
-  ],
-  sp: [
-    { nome: 'Entrega SP', valor: 18.00, prazo: '3 a 6 dias úteis', icon: '📦' },
-  ],
-  regional: [
-    { nome: 'Entrega regional', valor: 28.00, prazo: '5 a 9 dias úteis', icon: '📦' },
-  ],
-  nacional: [
-    { nome: 'Entrega nacional', valor: 38.00, prazo: '7 a 12 dias úteis', icon: '📦' },
-  ],
-};
 
 // ─── CART ───────────────────────────────────
 function getCart() {
@@ -770,6 +723,7 @@ function selectFrete(el, valor, label) {
 function resetFrete() {
   cepLookupController?.abort();
   cepLookupController = null;
+  document.getElementById('freteLoading').style.display = 'none';
   freteVal = 0;
   freteLabel = '';
   document.getElementById('freteOptions').classList.remove('show');
@@ -777,22 +731,8 @@ function resetFrete() {
   updateTotals();
 }
 
-function normalizarTexto(txt) {
-  return String(txt || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-}
-
 function calcularFretesPorEndereco(cidade, estado) {
-  const cidadeNorm = normalizarTexto(cidade);
-  const uf = String(estado || '').toUpperCase();
-
-  if (uf === 'SP' && cidadeNorm === 'sao jose do rio pardo') return FRETE_REGRAS.local;
-  if (uf === 'SP') return FRETE_REGRAS.sp;
-  if (['MG', 'RJ', 'PR'].includes(uf)) return FRETE_REGRAS.regional;
-  return FRETE_REGRAS.nacional;
+  return RStreetShipping.options(cidade, estado);
 }
 
 function renderFreteOptions(opcoes) {
@@ -820,18 +760,19 @@ async function buscarCEP() {
   clearAlert();
   const controller = new AbortController();
   cepLookupController = controller;
+  document.getElementById('freteLoading').style.display = 'block';
   const timeout = setTimeout(() => controller.abort(), 15000);
   try {
     const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`, { signal: controller.signal });
     if (!res.ok) throw new Error('CEP indisponível');
     const d = await res.json();
     if (cepLookupController !== controller || document.getElementById('f-cep').value.replace(/\D/g,'') !== cep) return;
-    if (d.erro) return showAlert('CEP não encontrado.', 'error');
+    if (d.erro || !d.localidade || !d.uf) return showAlert('CEP não encontrado.', 'error');
     document.getElementById('f-rua').value = d.logradouro || '';
     document.getElementById('f-bairro').value = d.bairro || '';
     document.getElementById('f-cidade').value = d.localidade || '';
     document.getElementById('f-estado').value = d.uf || '';
-    document.getElementById('f-numero').focus();
+    if (document.activeElement?.classList.contains('btn-calcular')) document.getElementById('f-numero').focus();
     renderFreteOptions(calcularFretesPorEndereco(d.localidade, d.uf));
     document.getElementById('freteOptions').classList.add('show');
   } catch {
@@ -840,7 +781,10 @@ async function buscarCEP() {
     atualizarFreteManual();
   } finally {
     clearTimeout(timeout);
-    if (cepLookupController === controller) cepLookupController = null;
+    if (cepLookupController === controller) {
+      cepLookupController = null;
+      document.getElementById('freteLoading').style.display = 'none';
+    }
   }
 }
 
@@ -881,6 +825,8 @@ function maskCEP(el) {
   if (v.length > 5) v = `${v.slice(0,5)}-${v.slice(5)}`;
   el.value = v;
   resetFrete();
+  for (const id of ['f-cidade','f-estado','f-bairro','f-rua']) document.getElementById(id).value = '';
+  if (v.length === 9) void buscarCEP();
 }
 
 // ─── VALIDAÇÃO ──────────────────────────────
@@ -1020,8 +966,9 @@ async function finalizarCompra() {
       throw new Error(data.erro || 'Erro ao criar pagamento');
     }
     window.RStreetCheckoutState?.remember(pedido.checkout_token, cart, data);
-    // Mantém os dados pessoais somente nesta aba até o retorno do pagamento.
-    sessionStorage.setItem('rstreet_pedido', JSON.stringify({ ...pedido, pedido_id: data.pedido_id }));
+    // Só o resumo da compra é necessário no retorno do pagamento.
+    const { itens, frete, total: totalPedido, metodo_pagamento, checkout_token } = pedido;
+    sessionStorage.setItem('rstreet_pedido', JSON.stringify({ pedido_id:data.pedido_id, itens, frete, total:totalPedido, metodo_pagamento, checkout_token }));
     // Redireciona somente para o checkout oficial do Mercado Pago.
     const paymentUrl = safeMercadoPagoUrl(data.init_point);
     if (!paymentUrl) throw new Error('O link seguro de pagamento não foi recebido');
@@ -1073,7 +1020,6 @@ document.querySelectorAll('input[id]').forEach(input => {
   if (label?.tagName === 'LABEL') label.htmlFor = input.id;
 });
 ['f-cidade', 'f-estado'].forEach(id => document.getElementById(id).addEventListener('input', atualizarFreteManual));
-document.getElementById('f-cep').addEventListener('input', resetFrete);
 updateStoreHoursAlert();
 renderSummary();
 if (getCart().length) void globalThis.RStreetBackendConnection?.ready(BACKEND_URL).catch(() => {});

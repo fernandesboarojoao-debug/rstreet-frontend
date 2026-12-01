@@ -283,7 +283,7 @@
   .hero-bg {
     position: absolute; inset: 0;
     background:
-      linear-gradient(135deg, rgba(10,10,10,0.9) 0%, rgba(10,10,10,0.4) 60%, rgba(10,10,10,0.8) 100%),
+      linear-gradient(90deg, rgba(10,10,10,.86), rgba(10,10,10,.59) 34%, rgba(10,10,10,.16) 72%, rgba(10,10,10,.48)),
       url('hero-pc.webp') center/cover no-repeat;
     transform: scale(1.05);
     transition: transform 8s ease;
@@ -605,24 +605,10 @@
     transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   }
   .brand-card:hover { transform: translateY(-2px); border-color: rgba(200,169,110,0.45); box-shadow: 0 12px 34px rgba(0,0,0,0.22); }
-  .brand-card-bg {
-    position: absolute;
-    inset: 0;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    background-color: #fff;
-  }
-  .brand-card:nth-child(1) .brand-card-bg { background-image: url('marca-faixa-acostamento.png') !important; }
-  .brand-card:nth-child(2) .brand-card-bg { background-image: url('marca-faixa-aeropostale.png') !important; }
-  .brand-card:nth-child(3) .brand-card-bg { background-image: url('marca-faixa-txc.png') !important; }
-  .brand-card:nth-child(4) .brand-card-bg { background-image: url('marca-faixa-ogochi.png') !important; }
-  .brand-card:nth-child(5) .brand-card-bg { background-image: url('marca-faixa-freeway.png') !important; }
-  .brand-card:nth-child(6) .brand-card-bg { background-image: url('marca-faixa-nike.png') !important; }
-  .brand-card-content,
-  .brand-card-tag {
-    display: none;
-  }
+  .brand-card img { display:block; width:100%; height:70px; object-fit:contain; }
+  .brand-card.is-vlcs { background:#fff; }
+  .brand-card.is-vlcs img { width:180px; max-width:100%; height:54px; filter:brightness(0); }
+  .brand-card:focus-visible { outline:2px solid var(--gold); outline-offset:4px; }
 
   /* ── ABOUT ── */
   .about-section {
@@ -1251,9 +1237,7 @@
     .shop-path-grid { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
     .shop-path-card { flex: 0 0 155px; min-height: 102px; scroll-snap-align: start; padding: 14px; }
     .hero-bg {
-      filter: brightness(0.72);
       background:
-        linear-gradient(180deg, rgba(10,10,10,0.5) 0%, rgba(10,10,10,0.12) 42%, rgba(10,10,10,0.72) 100%),
         url('hero-primavera.png') center center / contain no-repeat,
         #080808;
     }
@@ -1400,7 +1384,48 @@
     .shop-path-grid { margin-right: -18px; padding-right: 18px; }
     .footer-bottom { align-items: flex-start; }
   }
+  .hero { height:auto; min-height:min(90svh,860px); padding:112px 0 100px; }
+  .hero-title { font-size:96px; letter-spacing:0; overflow-wrap:break-word; }
+  .hero-campaign-media[hidden] { display:none; }
+  .hero.is-campaign { min-height:0; padding:80px 0 0; display:grid; grid-template-columns:minmax(0,1fr); }
+  .hero.is-campaign .hero-bg { display:none; }
+  .hero-campaign-media { display:block; grid-area:1 / 1; align-self:center; }
+  .hero-campaign-media img { display:block; width:100%; height:auto; object-fit:contain; }
+  .hero.is-campaign .hero-overlay { top:80px; background:linear-gradient(90deg,rgba(8,8,8,.86),rgba(8,8,8,.56) 36%,rgba(8,8,8,.04) 74%,rgba(8,8,8,.46)); }
+  .hero.is-campaign .hero-content { grid-area:1 / 1; max-width:min(78%,900px); padding-block:28px; }
+  .hero.is-campaign .hero-title { font-size:76px; margin-bottom:18px; }
+  .hero.is-campaign .hero-title span { display:inline; }
+  .hero.is-campaign .hero-title span + span::before { content:' '; }
+  .hero.is-campaign .hero-desc { margin-bottom:24px; }
+  .hero.is-campaign .hero-stats { bottom:28px; gap:18px; }
+  .hero.is-campaign .hero-scroll { display:none; }
+  @media(min-width:701px) and (max-width:1000px) {
+    .hero-title { font-size:72px; }
+  }
+  @media(max-width:700px) {
+    .hero { min-height:84svh; align-items:flex-end; padding:84px 0 42px; }
+    .hero-content,.hero.is-campaign .hero-content { width:100%; max-width:100%; padding:0 20px; }
+    .hero-title { font-size:54px; margin-bottom:16px; }
+    .hero-desc { margin-bottom:24px; }
+    .hero-overlay { background:linear-gradient(0deg,#090909 0%,rgba(8,8,8,.83) 30%,rgba(8,8,8,.14) 75%); }
+    .hero.is-campaign { display:block; padding:66px 0 0; }
+    .hero.is-campaign .hero-overlay,.hero.is-campaign .hero-lines { display:none; }
+    .hero.is-campaign .hero-content { padding:22px 20px 30px; }
+    .hero.is-campaign .hero-title { font-size:44px; }
+    .hero.is-campaign .hero-eyebrow { margin-bottom:12px; }
+    .hero-scroll { display:none; }
+    .brand-card img { height:48px; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    *,*::before,*::after { animation:none !important; transition:none !important; }
+    .reveal,.reveal-left,.reveal-right,.hero-title,.hero-desc,.hero-eyebrow,.hero-buttons,.hero-stats { opacity:1; transform:none; }
+    .hero-scroll { opacity:1; }
+    .cursor,.cursor-ring { display:none; }
+  }
 </style>
+<link rel="stylesheet" href="rstreet-menu.css">
+<script src="rstreet-menu.js" defer></script>
 </head>
 <body>
 
@@ -1422,7 +1447,7 @@
   </ul>
 </nav>
 
-<div class="site-mobile-menu" id="siteMobileMenu" onclick="handleSiteMenuBackdrop(event)">
+<div class="site-mobile-menu" id="siteMobileMenu" data-nav-drawer role="dialog" aria-modal="true" aria-label="Menu da loja" inert onclick="handleSiteMenuBackdrop(event)">
   <div class="site-mobile-menu-panel">
     <div class="site-mobile-menu-head">
       <div class="site-mobile-menu-logo">R<span>.</span>Street</div>
@@ -1449,6 +1474,10 @@
 <!-- HERO -->
 <section class="hero">
   <div class="hero-bg" id="heroBg"></div>
+  <picture class="hero-campaign-media" id="heroCampaignMedia" hidden>
+    <source id="heroCampaignMobile" media="(max-width:700px)">
+    <img id="heroCampaignImage" alt="" fetchpriority="high" decoding="async">
+  </picture>
   <div class="hero-overlay"></div>
   <div class="hero-lines">
     <div class="hero-line"></div>
@@ -1462,7 +1491,7 @@
     </div>
     <h1 class="hero-title" id="heroTitle">
       <span class="line-gold">Moda</span>
-      <span>Masculi</span><span class="line-outline">na</span>
+      <span>Masculina</span>
     </h1>
     <p class="hero-desc" id="heroDesc">Estilo, atitude e qualidade em cada peça. As melhores marcas do Brasil reunidas em um só lugar para compor seu look com personalidade.</p>
     <div class="hero-buttons">
@@ -1479,7 +1508,7 @@
       <div class="hero-stat-label">Avaliação</div>
     </div>
     <div class="hero-stat">
-      <div class="hero-stat-num">4+</div>
+      <div class="hero-stat-num">7</div>
       <div class="hero-stat-label">Marcas</div>
     </div>
     <div class="hero-stat">
@@ -1549,24 +1578,28 @@
     <div class="marquee-item">TXC <div class="marquee-dot"></div></div>
     <div class="marquee-item">Ogochi <div class="marquee-dot"></div></div>
     <div class="marquee-item">Freeway <div class="marquee-dot"></div></div>
+    <div class="marquee-item">VLCS <div class="marquee-dot"></div></div>
     <div class="marquee-item">Acostamento <div class="marquee-dot"></div></div>
     <div class="marquee-item">Aeropostale <div class="marquee-dot"></div></div>
     <div class="marquee-item">Nike <div class="marquee-dot"></div></div>
     <div class="marquee-item">TXC <div class="marquee-dot"></div></div>
     <div class="marquee-item">Ogochi <div class="marquee-dot"></div></div>
     <div class="marquee-item">Freeway <div class="marquee-dot"></div></div>
+    <div class="marquee-item">VLCS <div class="marquee-dot"></div></div>
     <div class="marquee-item">Acostamento <div class="marquee-dot"></div></div>
     <div class="marquee-item">Aeropostale <div class="marquee-dot"></div></div>
     <div class="marquee-item">Nike <div class="marquee-dot"></div></div>
     <div class="marquee-item">TXC <div class="marquee-dot"></div></div>
     <div class="marquee-item">Ogochi <div class="marquee-dot"></div></div>
     <div class="marquee-item">Freeway <div class="marquee-dot"></div></div>
+    <div class="marquee-item">VLCS <div class="marquee-dot"></div></div>
     <div class="marquee-item">Acostamento <div class="marquee-dot"></div></div>
     <div class="marquee-item">Aeropostale <div class="marquee-dot"></div></div>
     <div class="marquee-item">Nike <div class="marquee-dot"></div></div>
     <div class="marquee-item">TXC <div class="marquee-dot"></div></div>
     <div class="marquee-item">Ogochi <div class="marquee-dot"></div></div>
     <div class="marquee-item">Freeway <div class="marquee-dot"></div></div>
+    <div class="marquee-item">VLCS <div class="marquee-dot"></div></div>
   </div>
 </div>
 
@@ -1580,51 +1613,13 @@
     <p class="section-sub">Trabalhamos com as marcas mais reconhecidas do mercado de moda masculina brasileira, garantindo qualidade e estilo em cada peça.</p>
   </div>
   <div class="brands-grid reveal">
-    <div class="brand-card" onclick="filterBrand('Acostamento')">
-      <div class="brand-card-bg" style="background-image: url('marca-acostamento.jpg')"></div>
-      <div class="brand-card-content">
-        <div class="brand-name">Acosta<br>mento</div>
-        <div class="brand-tagline">Estilo Urbano</div>
-      </div>
-      <div class="brand-card-tag">Premium</div>
-    </div>
-    <div class="brand-card is-logo" onclick="filterBrand('Aeropostale')">
-      <div class="brand-card-bg" style="background-image: url('marca-aeropostale.webp')"></div>
-      <div class="brand-card-content">
-        <div class="brand-name">Aero<br>postale</div>
-        <div class="brand-tagline">Casual Wear</div>
-      </div>
-    </div>
-    <div class="brand-card is-logo" onclick="filterBrand('TXC')">
-      <div class="brand-card-bg" style="background-image: url('marca-nike.jpg')"></div>
-      <div class="brand-card-content">
-        <div class="brand-name">Nike</div>
-        <div class="brand-tagline">Sport Lifestyle</div>
-      </div>
-      <div class="brand-card-tag">Novo</div>
-    </div>
-    <div class="brand-card" onclick="filterBrand('Ogochi')">
-      <div class="brand-card-bg" style="background-image: url('marca-txc.jpg')"></div>
-      <div class="brand-card-content">
-        <div class="brand-name">TXC</div>
-        <div class="brand-tagline">Country & Lifestyle</div>
-      </div>
-      <div class="brand-card-tag">Destaque</div>
-    </div>
-    <div class="brand-card" onclick="filterBrand('Freeway')">
-      <div class="brand-card-bg" style="background-image: url('marca-ogochi.jpg')"></div>
-      <div class="brand-card-content">
-        <div class="brand-name">Ogochi</div>
-        <div class="brand-tagline">Tradição e Qualidade</div>
-      </div>
-    </div>
-    <div class="brand-card" onclick="filterBrand('Nike')">
-      <div class="brand-card-bg" style="background-image: url('marca-freeway.jpg')"></div>
-      <div class="brand-card-content">
-        <div class="brand-name">Free<br>way</div>
-        <div class="brand-tagline">Street Fashion</div>
-      </div>
-    </div>
+    <a class="brand-card" href="catalogo.html?marca=Acostamento"><img src="marca-faixa-acostamento.png" alt="Acostamento" loading="lazy"></a>
+    <a class="brand-card" href="catalogo.html?marca=Aeropostale"><img src="marca-faixa-aeropostale.png" alt="Aeropostale" loading="lazy"></a>
+    <a class="brand-card" href="catalogo.html?marca=TXC"><img src="marca-faixa-txc.png" alt="TXC" loading="lazy"></a>
+    <a class="brand-card" href="catalogo.html?marca=Ogochi"><img src="marca-faixa-ogochi.png" alt="Ogochi" loading="lazy"></a>
+    <a class="brand-card" href="catalogo.html?marca=Freeway"><img src="marca-faixa-freeway.png" alt="Freeway" loading="lazy"></a>
+    <a class="brand-card" href="catalogo.html?marca=Nike"><img src="marca-faixa-nike.png" alt="Nike" loading="lazy"></a>
+    <a class="brand-card is-vlcs" href="catalogo.html?marca=VLCS"><img src="marca-vlcs.png" alt="VLCS / Violações" loading="lazy" width="400" height="133"></a>
   </div>
 </section>
 
@@ -1647,7 +1642,7 @@
       <div class="about-feature">
         <div class="about-feature-icon">👑</div>
         <div class="about-feature-title">Marcas Premium</div>
-        <div class="about-feature-text">Acostamento, Aeropostale, Nike, TXC, Ogochi e Freeway</div>
+        <div class="about-feature-text">Acostamento, Aeropostale, Nike, TXC, Ogochi, Freeway e VLCS (Violações)</div>
       </div>
       <div class="about-feature">
         <div class="about-feature-icon">⭐</div>
@@ -1725,7 +1720,7 @@
   </div>
   <div class="experience-item">
     <div class="exp-icon">👕</div>
-    <div class="exp-num">6</div>
+    <div class="exp-num">7</div>
     <div class="exp-label">Marcas Selecionadas</div>
   </div>
   <div class="experience-item">
@@ -1870,6 +1865,7 @@
         <li><a href="catalogo.html?marca=TXC">TXC</a></li>
         <li><a href="catalogo.html?marca=Ogochi">Ogochi</a></li>
         <li><a href="catalogo.html?marca=Freeway">Freeway</a></li>
+        <li><a href="catalogo.html?marca=VLCS">VLCS / Violações</a></li>
       </ul>
     </div>
     <div>
@@ -1910,6 +1906,16 @@
     return escapeHtml(value).replace(/`/g, '&#96;');
   }
 
+  function safeSiteUrl(value) {
+    const clean = String(value || '').trim();
+    if (!clean || /[\u0000-\u0020\u007f\\]/.test(clean)) return '';
+    try {
+      const url = new URL(clean, window.location.href);
+      if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return '';
+      return url.href;
+    } catch { return ''; }
+  }
+
   function isVideoMedia(url, tipo = '') {
     return tipo === 'video' || String(url || '').match(/\.(mp4|webm|mov)(\?|$)/i);
   }
@@ -1917,21 +1923,21 @@
   function getHighlightMediaList(item) {
     const medias = (Array.isArray(item?.midias) ? item.midias : [])
       .map(media => ({
-        url: String(media?.url || '').trim(),
+        url: safeSiteUrl(media?.url),
         tipo: media?.tipo === 'video' ? 'video' : (isVideoMedia(media?.url) ? 'video' : 'image')
       }))
       .filter(media => media.url);
     if (!medias.length && item?.midia_url) {
       medias.push({
-        url: String(item.midia_url).trim(),
+        url: safeSiteUrl(item.midia_url),
         tipo: item.midia_tipo === 'video' || isVideoMedia(item.midia_url) ? 'video' : 'image'
       });
     }
-    return medias;
+    return medias.filter(media => media.url);
   }
 
   function renderHighlightMedia(item, media, mediaIndex) {
-    const mediaUrl = escapeAttr(media?.url || '');
+    const mediaUrl = escapeAttr(safeSiteUrl(media?.url));
     if (!mediaUrl) return '';
     if (media?.tipo === 'video') {
       return `<video src="${mediaUrl}" muted autoplay loop playsinline preload="metadata"></video>`;
@@ -1940,17 +1946,12 @@
   }
 
   function safeHighlightLink(url) {
-    const clean = String(url || '').trim();
-    if (!clean) return 'catalogo.html';
-    if (/^(https?:)?\/\//i.test(clean)) return clean;
-    if (/^[a-z0-9_\-./?=&%#]+$/i.test(clean)) return clean;
-    return 'catalogo.html';
+    return safeSiteUrl(url) || 'catalogo.html';
   }
 
   function safeThemeLink(theme) {
-    const clean = String(theme?.botao_link || '').trim();
-    if (clean && /^(https?:)?\/\//i.test(clean)) return clean;
-    if (clean && /^[a-z0-9_\-./?=&%#]+$/i.test(clean)) return clean;
+    const clean = safeSiteUrl(theme?.botao_link);
+    if (clean) return clean;
     if (theme?.slug) return `catalogo.html?campanha=${encodeURIComponent(theme.slug)}`;
     return 'catalogo.html';
   }
@@ -1965,18 +1966,24 @@
 
   function applySiteTheme(theme) {
     if (!theme) return;
-    const heroBg = document.getElementById('heroBg');
+    const hero = document.querySelector('.hero');
+    const media = document.getElementById('heroCampaignMedia');
+    const image = document.getElementById('heroCampaignImage');
+    const mobile = document.getElementById('heroCampaignMobile');
     const title = document.getElementById('heroTitle');
     const desc = document.getElementById('heroDesc');
     const eyebrow = document.getElementById('heroEyebrowText');
     const button = document.getElementById('heroPrimaryBtn');
     const color = /^#[0-9a-f]{6}$/i.test(theme.cor_destaque || '') ? theme.cor_destaque : '#c8a96e';
-    const desktopBanner = String(theme.banner_desktop_url || theme.banner_url || '').trim();
-    const mobileBanner = String(theme.banner_mobile_url || '').trim();
-    const bannerUrl = window.matchMedia?.('(max-width: 700px)').matches ? (mobileBanner || desktopBanner) : (desktopBanner || mobileBanner);
-
-    if (heroBg && bannerUrl) {
-      heroBg.style.background = `linear-gradient(135deg, rgba(10,10,10,0.62), rgba(10,10,10,0.34)), url('${String(bannerUrl).replace(/'/g, '%27')}') center/cover no-repeat`;
+    const desktopBanner = safeSiteUrl(theme.banner_desktop_url) || safeSiteUrl(theme.banner_url);
+    const mobileBanner = safeSiteUrl(theme.banner_mobile_url);
+    if (hero && media && image && mobile && (desktopBanner || mobileBanner)) {
+      image.onerror = () => { media.hidden = true; hero.classList.remove('is-campaign'); };
+      mobile.srcset = mobileBanner || desktopBanner;
+      image.src = desktopBanner || mobileBanner;
+      image.alt = theme.nome || theme.titulo || 'Campanha R Street';
+      media.hidden = false;
+      hero.classList.add('is-campaign');
     }
     if (title && theme.titulo) {
       title.innerHTML = buildThemeHeroTitle(theme.titulo);
@@ -2080,23 +2087,8 @@
   loadHomeHighlights();
   loadActiveSiteTheme();
 
-  function toggleSiteMenu() {
-    const menu = document.getElementById('siteMobileMenu');
-    const btn = document.querySelector('.mobile-menu-toggle');
-    if (!menu) return;
-    const open = !menu.classList.contains('open');
-    menu.classList.toggle('open', open);
-    document.body.style.overflow = open ? 'hidden' : '';
-    if (btn) btn.setAttribute('aria-expanded', String(open));
-  }
-
-  function closeSiteMenu() {
-    const menu = document.getElementById('siteMobileMenu');
-    const btn = document.querySelector('.mobile-menu-toggle');
-    if (menu) menu.classList.remove('open');
-    document.body.style.overflow = '';
-    if (btn) btn.setAttribute('aria-expanded', 'false');
-  }
+  function toggleSiteMenu() { window.rstreetNavigation.toggle(); }
+  function closeSiteMenu() { window.rstreetNavigation.close(); }
 
   function handleSiteMenuBackdrop(event) {
     if (event.target?.id === 'siteMobileMenu') closeSiteMenu();
@@ -2111,7 +2103,12 @@
   const cursorRing = document.getElementById('cursorRing');
   let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
 
-  document.addEventListener('mousemove', e => {
+  const decorativeMotion = window.matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches;
+  if (!decorativeMotion) {
+    cursor.hidden = true;
+    cursorRing.hidden = true;
+  }
+  if (decorativeMotion) document.addEventListener('mousemove', e => {
     mouseX = e.clientX; mouseY = e.clientY;
     cursor.style.left = mouseX - 6 + 'px';
     cursor.style.top = mouseY - 6 + 'px';
@@ -2124,7 +2121,7 @@
     cursorRing.style.top = ringY - 20 + 'px';
     requestAnimationFrame(animateRing);
   }
-  animateRing();
+  if (decorativeMotion) animateRing();
 
   document.querySelectorAll('a, button, .brand-card').forEach(el => {
     el.addEventListener('mouseenter', () => {
@@ -2150,15 +2147,15 @@
 
   // Scroll animations
   const reveals = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
-  const observer = new IntersectionObserver(entries => {
+  const observer = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
     entries.forEach(e => {
       if (e.isIntersecting) {
         e.target.classList.add('visible');
         observer.unobserve(e.target);
       }
     });
-  }, { threshold: 0.1 });
-  reveals.forEach(el => observer.observe(el));
+  }, { threshold: 0.1 }) : null;
+  reveals.forEach(el => observer ? observer.observe(el) : el.classList.add('visible'));
 
   // Scroll to next
   function scrollToNext() {
@@ -2181,7 +2178,7 @@
     }, 16);
   }
 
-  const counterObserver = new IntersectionObserver(entries => {
+  const counterObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
     entries.forEach(e => {
       if (e.isIntersecting) {
         e.target.querySelectorAll('.exp-num').forEach(el => {
@@ -2194,9 +2191,9 @@
         counterObserver.unobserve(e.target);
       }
     });
-  }, { threshold: 0.3 });
+  }, { threshold: 0.3 }) : null;
 
-  document.querySelectorAll('.experience-strip').forEach(el => counterObserver.observe(el));
+  if (decorativeMotion && counterObserver) document.querySelectorAll('.experience-strip').forEach(el => counterObserver.observe(el));
 </script>
 </body>
 </html>

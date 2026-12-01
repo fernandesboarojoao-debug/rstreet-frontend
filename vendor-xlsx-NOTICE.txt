@@ -1,0 +1,14 @@
+SheetJS Community Edition 0.20.3
+Copyright (C) 2013-present SheetJS
+License: Apache-2.0 (see vendor-xlsx-LICENSE.txt)
+
+Unmodified distribution downloaded from the publisher:
+https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js
+
+SHA-384 (base64):
+EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT
+
+Installation guidance:
+https://docs.sheetjs.com/docs/getting-started/installation/standalone/
+Security advisory:
+https://cdn.sheetjs.com/advisories/CVE-2023-30533

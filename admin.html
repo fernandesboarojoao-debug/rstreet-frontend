@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin | R Street</title>
 <meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://www.rstreet.com.br/admin.html">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -389,7 +390,6 @@
     .variant-tabs-row .btn{width:100%}
     .variant-size-row{grid-template-columns:1fr 80px auto}
     .login-screen{padding:20px}
-    .login-box{width:calc(100vw - 32px);max-width:330px;padding:36px 28px}
   }
 
   @media(max-width:560px){
@@ -412,18 +412,17 @@
     .variant-row .variant-status{display:none}
     .variant-color-head{align-items:flex-start;flex-direction:column}
     .variant-size-row{grid-template-columns:1fr 70px}
-    .login-box{width:calc(100vw - 32px);max-width:330px;padding:32px 24px}
   }
 
   /* LOGIN */
   .login-screen {
     position:fixed; inset:0; background:var(--bg);
-    display:flex; align-items:center; justify-content:center;
+    display:flex; align-items:center; justify-content:flex-start; overflow-y:auto;
     z-index:9999; flex-direction:column; gap:0;
   }
   .login-box {
     background:var(--surface); border:1px solid rgba(200,169,110,0.2);
-    border-radius:8px; padding:48px 40px; width:100%; max-width:380px;
+    border-radius:8px; padding:48px 40px; width:100%; max-width:380px; margin-block:auto; flex:none;
   }
   .login-logo {
     font-family:'Bebas Neue',sans-serif; font-size:32px;
@@ -447,6 +446,11 @@
     margin-bottom:20px;
   }
   .login-input:focus { border-color:var(--gold); }
+  @media(max-width:560px), (max-height:480px) {
+    .login-screen { padding:16px; }
+    .login-box { padding:26px 22px; }
+    .login-input { font-size:16px; }
+  }
   .login-btn {
     width:100%; background:var(--gold); color:var(--bg);
     border:none; padding:14px; border-radius:3px;
@@ -570,7 +574,7 @@
           <input type="text" id="adminSearch" placeholder="🔍 Buscar por nome, marca ou referência..." oninput="renderAdminTable()">
           <select id="adminBrandFilter" onchange="renderAdminTable()">
             <option value="">Todas as marcas</option>
-            <option>Acostamento</option><option>Aeropostale</option><option>Nike</option><option>TXC</option><option>Ogochi</option><option>Freeway</option>
+            <option>Acostamento</option><option>Aeropostale</option><option>Nike</option><option>TXC</option><option>Ogochi</option><option>Freeway</option><option value="VLCS">VLCS / Violações</option>
           </select>
           <select id="adminStatusFilter" onchange="renderAdminTable()">
             <option value="">Todos os status</option>
@@ -706,12 +710,6 @@
         </div>
       </div>
 
-      <div class="import-card">
-        <h3>🗄️ Estrutura do Banco de Dados (Supabase SQL)</h3>
-        <p>Copie e execute o SQL abaixo no <strong>SQL Editor</strong> do Supabase para criar a tabela de produtos:</p>
-        <pre id="sqlCode" style="background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:20px;overflow-x:auto;font-size:12px;line-height:1.7;color:#81c784;white-space:pre-wrap;margin-top:12px"></pre>
-        <button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="copySQL()">📋 Copiar SQL</button>
-      </div>
     </div>
 
     <!-- ─── TEMAS DO SITE ─── -->
@@ -949,14 +947,14 @@
 </div>
 
 <!-- MODAL PRODUTO -->
-<div class="modal-bg" id="productModal">
+<div class="modal-bg" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-box">
     <div class="modal-header">
       <div class="modal-title-row">
         <h2 id="modalTitle">Novo Produto</h2>
         <div class="modal-color-tabs" id="productColorTabs"></div>
       </div>
-      <button class="modal-close-btn" onclick="closeProductModal()">✕</button>
+      <button class="modal-close-btn" onclick="closeProductModal()" aria-label="Fechar editor do produto">✕</button>
     </div>
     <div class="modal-body">
       <div class="form-grid">
@@ -968,7 +966,7 @@
           <label for="f-marca">Marca *</label>
           <select id="f-marca">
             <option value="">Selecione...</option>
-            <option>Acostamento</option><option>Aeropostale</option><option>Nike</option><option>TXC</option><option>Ogochi</option><option>Freeway</option>
+            <option>Acostamento</option><option>Aeropostale</option><option>Nike</option><option>TXC</option><option>Ogochi</option><option>Freeway</option><option value="VLCS">VLCS / Violações</option>
           </select>
         </div>
         <div class="form-group">
@@ -1074,7 +1072,7 @@
 <div class="toast-wrap" id="toastWrap"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js" integrity="sha512-dfX5uYVXzyU8+KHqj8bjo7UkOdg18PaOtpa48djpNbZHwExddghZ+ZmzWT06R5v6NSk3ZUfsH6FNEDepLx9hPQ==" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==" crossorigin="anonymous"></script>
+<script src="vendor-xlsx-0.20.3.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <script>
 // ═══════════════════════════════════════════════
 //  CONFIGURAÇÃO — edite aqui com seus dados
@@ -2357,7 +2355,7 @@ function renderAdminTable() {
 
   let list = allProducts.filter(p => {
     if (search && !matchesSearchText([p.nome, p.marca, p.referencia, p.categoria, p.descricao].filter(Boolean).join(' '), search)) return false;
-    if (brand && p.marca !== brand) return false;
+    if (brand && canonicalAdminBrand(p.marca) !== brand) return false;
     if (status === 'ativo' && !p.ativo) return false;
     if (status === 'inativo' && p.ativo) return false;
     if (status === 'esgotado' && p.estoque !== 0) return false;
@@ -2367,6 +2365,11 @@ function renderAdminTable() {
   document.getElementById('adminTableBody').innerHTML = list.length
     ? list.map(p => buildRow(p)).join('')
     : `<tr><td colspan="7" class="table-empty"><div class="table-empty-icon">${adminLoadError ? '!' : '📭'}</div>${adminLoadError ? 'Não foi possível carregar os produtos. Use Atualizar para tentar novamente.' : 'Nenhum produto encontrado.'}</td></tr>`;
+}
+
+function canonicalAdminBrand(value) {
+  const clean = String(value || '').trim();
+  return /^(vlcs|violacoes)$/i.test(clean.normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? 'VLCS' : clean;
 }
 
 function normalizeSearchText(value) {
@@ -2435,11 +2438,27 @@ function buildRow(p, simple = false) {
 // ─────────────────────────────────────────────────────
 // MODAL PRODUTO
 // ─────────────────────────────────────────────────────
+let productEditorOpener = null;
+document.addEventListener('keydown', event => {
+  const modal = document.getElementById('productModal');
+  if (!modal.classList.contains('open') || document.getElementById('loginScreen').style.display !== 'none') return;
+  if (event.key !== 'Tab') return;
+  const controls = [...modal.querySelectorAll('button,input,select,textarea,a[href],[tabindex]')]
+    .filter(el => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length);
+  const first = controls[0], last = controls.at(-1);
+  if (!first) return;
+  if (!modal.contains(document.activeElement) || (event.shiftKey && document.activeElement === first)
+      || (!event.shiftKey && document.activeElement === last)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+});
 function openProductModal(id = null) {
   if (productSaveInProgress || adminMediaUploading) return toast('Aguarde o envio ou salvamento deste produto.', 'info');
   variantLoadVersion++;
   variantsLoaded = !id;
   editingId = id;
+  productEditorOpener = document.activeElement;
   currentSizes = [];
   currentVariants = [];
   selectedVariantColorKey = null;
@@ -2456,7 +2475,7 @@ function openProductModal(id = null) {
     if (!p) return;
     document.getElementById('modalTitle').textContent = 'Editar Produto';
     document.getElementById('f-nome').value = p.nome || '';
-    document.getElementById('f-marca').value = p.marca || '';
+    document.getElementById('f-marca').value = canonicalAdminBrand(p.marca);
     document.getElementById('f-categoria').value = p.categoria || '';
     document.getElementById('f-preco').value = p.preco || '';
     document.getElementById('f-preco-antigo').value = p.preco_antigo || '';
@@ -2487,6 +2506,7 @@ function openProductModal(id = null) {
     uploadedPhotos = [];
     renderPhotoPreview();
   }
+  document.getElementById('f-nome').focus();
 }
 
 function closeProductModal() {
@@ -2497,6 +2517,7 @@ function closeProductModal() {
   if (tabs) tabs.innerHTML = '';
   updateVariantEditorLabels(null);
   editingId = null;
+  if (productEditorOpener?.isConnected && document.getElementById('loginScreen').style.display === 'none') productEditorOpener.focus();
 }
 
 function toggleStatus(btn) {
@@ -2698,16 +2719,23 @@ function handleFileSelect(e) { processFile(e.target.files[0]); }
 
 function processFile(file) {
   if (!file) return;
+  if (file.size > 5 * 1024 * 1024) return toast('Arquivo muito grande. Use uma planilha de até 5 MB.', 'error');
   const ext = file.name.split('.').pop().toLowerCase();
   if (ext === 'csv') {
     Papa.parse(file, { header: true, skipEmptyLines: true, complete: r => showPreview(r.data), error: e => toast('Erro ao ler CSV: ' + e.message, 'error') });
   } else if (ext === 'xlsx' || ext === 'xls') {
     const reader = new FileReader();
+    reader.onerror = () => toast('Não foi possível ler a planilha. Confira o arquivo e tente novamente.', 'error');
     reader.onload = e => {
-      const wb = XLSX.read(e.target.result, { type: 'binary' });
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const data = XLSX.utils.sheet_to_json(ws, { defval: '' });
-      showPreview(data);
+      try {
+        const wb = XLSX.read(e.target.result, { type: 'binary', sheetRows: 5002 });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        if (!ws) throw new Error('Planilha vazia');
+        const data = XLSX.utils.sheet_to_json(ws, { defval: '' });
+        showPreview(data);
+      } catch {
+        toast('Não foi possível ler a planilha. Confira o arquivo e tente novamente.', 'error');
+      }
     };
     reader.readAsBinaryString(file);
   } else {
@@ -2736,6 +2764,7 @@ function mapRow(row) {
 }
 
 function showPreview(data) {
+  if (!Array.isArray(data) || data.length > 5000) return toast('Importe no máximo 5.000 linhas por arquivo.', 'error');
   importRows = data.map(mapRow).filter(r => r.nome);
   if (!importRows.length) return toast('Nenhum produto encontrado. Verifique se há uma coluna "nome" ou "produto".', 'error');
 
@@ -2831,68 +2860,6 @@ async function testConnection() {
   } catch (e) {
     toast('❌ Falha na conexão. Verifique URL e chave.', 'error');
   }
-}
-
-const SQL_CODE = `-- Execute este SQL no Supabase SQL Editor
--- Supabase Dashboard → SQL Editor → New query
-
-CREATE TABLE IF NOT EXISTS produtos (
-  id          BIGSERIAL PRIMARY KEY,
-  nome        TEXT NOT NULL,
-  marca       TEXT,
-  categoria   TEXT,
-  preco       NUMERIC(10,2) NOT NULL DEFAULT 0,
-  preco_antigo NUMERIC(10,2),
-  estoque     INTEGER NOT NULL DEFAULT 0,
-  referencia  TEXT UNIQUE,
-  tamanhos    TEXT[] DEFAULT '{}',
-  imagem_url  TEXT,
-  imagens     TEXT[] DEFAULT '{}',   -- array de URLs ou base64
-  descricao   TEXT,
-  especificacoes_tecnicas TEXT,
-  dicas_conservacao TEXT,
-  destaque_catalogo BOOLEAN NOT NULL DEFAULT FALSE,
-  ativo       BOOLEAN NOT NULL DEFAULT TRUE,
-  criado_em   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
--- Índices para performance
-CREATE INDEX IF NOT EXISTS idx_produtos_marca ON produtos(marca);
-CREATE INDEX IF NOT EXISTS idx_produtos_ativo ON produtos(ativo);
-CREATE INDEX IF NOT EXISTS idx_produtos_ref ON produtos(referencia);
-CREATE INDEX IF NOT EXISTS idx_produtos_destaque_catalogo ON produtos(destaque_catalogo) WHERE destaque_catalogo = TRUE;
-
--- Atualiza automaticamente o campo atualizado_em
-CREATE OR REPLACE FUNCTION update_atualizado_em()
-RETURNS TRIGGER AS $$
-BEGIN NEW.atualizado_em = NOW(); RETURN NEW; END;
-$$ LANGUAGE plpgsql;
-
-DROP TRIGGER IF EXISTS trg_produtos_atualizado ON produtos;
-CREATE TRIGGER trg_produtos_atualizado
-  BEFORE UPDATE ON produtos
-  FOR EACH ROW EXECUTE FUNCTION update_atualizado_em();
-
--- Seguranca: leitura publica somente de produtos ativos.
--- Escrita fica restrita ao backend usando service_role.
-ALTER TABLE produtos ENABLE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS "Leitura publica" ON produtos;
-DROP POLICY IF EXISTS "Admin total" ON produtos;
-DROP POLICY IF EXISTS "Backend total produtos" ON produtos;
-DROP POLICY IF EXISTS "Public read active produtos" ON produtos;
-
-CREATE POLICY "Public read active produtos"
-  ON produtos FOR SELECT TO anon, authenticated
-  USING (ativo = true);
-
-CREATE POLICY "Backend total produtos"
-  ON produtos FOR ALL TO service_role
-  USING (true) WITH CHECK (true);`;
-
-function copySQL() {
-  navigator.clipboard.writeText(SQL_CODE).then(() => toast('SQL copiado!', 'success'));
 }
 
 function defaultHomeHighlights() {
@@ -4033,7 +4000,6 @@ function getDemo() {
 // ─────────────────────────────────────────────────────
 // INIT
 // ─────────────────────────────────────────────────────
-document.getElementById('sqlCode').textContent = SQL_CODE;
 
 // Remove configurações antigas que poderiam ter guardado uma chave no navegador.
 try { localStorage.removeItem('rstreet_cfg'); } catch {}

@@ -622,6 +622,8 @@
   }
   .brand-orbit-logo img { width:100%; height:100%; object-fit:cover; display:block; }
   .brand-orbit-logo.is-contain img { object-fit:contain; padding:9px; }
+  .brand-orbit-logo.is-vlcs { background:#fff; }
+  .brand-orbit-logo.is-vlcs img { object-fit:contain; padding:8px; filter:brightness(0); }
   .brand-orbit-name { font-size:9px; letter-spacing:1.2px; text-transform:uppercase; font-weight:900; max-width:82px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .brand-orbit-item:hover .brand-orbit-logo,
   .brand-orbit-item.active .brand-orbit-logo { transform:translateY(-2px); border-color:var(--gold); }
@@ -1397,14 +1399,82 @@
     .footer-links-sm { flex-wrap: wrap; }
   }
 
+  .catalog-topbar { display:contents; }
   @media (min-width: 901px) {
     .catalog-mobile-menu { display:none !important; }
+    .catalog-topbar { display:block; position:sticky; top:0; z-index:100; background:var(--black); }
+    .catalog-topbar > nav { position:static; padding-block:7px; background:var(--black); border-bottom-color:var(--black); backdrop-filter:none; }
+    .catalog-topbar > .toolbar { position:static; padding-block:7px; gap:6px 12px; }
+    .toolbar .search-wrap { min-width:180px; }
+    .toolbar .filter-group { gap:6px; }
+    .toolbar .filter-btn { padding:8px 10px; letter-spacing:.5px; }
+    .toolbar .sort-select { min-width:0; padding-inline:10px; }
+  }
+  @media (min-width:901px) and (max-width:1320px) {
+    .toolbar { padding-inline:20px; }
+  }
+  @media (min-width:901px) and (max-width:1250px) {
+    .toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto auto; }
+    .toolbar .search-wrap { grid-column:1; grid-row:1; }
+    .toolbar .sort-select { grid-column:2; grid-row:1; }
+    .toolbar .result-count { grid-column:3; grid-row:1; }
+    .toolbar .filter-group { grid-column:1 / -1; grid-row:2; }
+  }
+  @media (min-width:901px) and (max-width:1180px) {
+    nav { padding-inline:20px; gap:16px; }
+    .nav-links { gap:14px; }
+    .nav-actions { gap:8px; }
+    .nav-actions a { padding-inline:10px; letter-spacing:.5px; }
+  }
+  .product-card { display:flex; flex-direction:column; min-width:0; align-self:start; }
+  .product-card .product-img-wrap { flex:none; }
+  .product-card:hover { transform:none; }
+  .product-card .product-img { filter:none; transform:none; }
+  @media(hover:hover) and (pointer:fine) {
+    .product-card:hover .product-img { transform:scale(1.03); filter:none; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .product-card .product-img { transition:none; }
+    .product-card:hover .product-img { transform:none; }
+  }
+  .product-card .product-body { display:flex; flex-direction:column; padding:14px; min-width:0; }
+  .product-card .product-brand { font-size:11px; letter-spacing:1px; }
+  .product-card .product-name { font-size:15px; line-height:1.35; margin:0; color:var(--white); text-decoration:none; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+  .product-card .product-name:hover { text-decoration:underline; }
+  .product-card .catalog-color-swatches { padding:3px; gap:6px; }
+  .product-card .catalog-color-swatch { width:26px; height:26px; flex-basis:26px; }
+  .product-card .catalog-color-swatch[aria-pressed=true] { outline:2px solid var(--gold); outline-offset:0; }
+  .product-card .product-footer { padding-top:8px; display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+  .product-card .product-price { font-size:26px; line-height:1.1; }
+  .product-card .product-installment,.product-card .product-pix-price,.product-card .product-stock { font-size:12px; line-height:1.4; letter-spacing:0; }
+  .product-card .btn-cart { width:100%; min-height:40px; font-size:12px; letter-spacing:0; }
+  .product-card :focus-visible,.catalog-active-chip:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+  button.catalog-active-chip { min-height:36px; cursor:pointer; font:inherit; font-size:13px; }
+  button.catalog-active-chip:hover { border-color:var(--gold); }
+  .catalog-active-chip b { font-size:18px; font-weight:400; }
+  .catalog-active-actions .sort-select { min-width:0; max-width:100%; }
+  .catalog-active-actions #catalogActiveAreaClear { padding:6px; border:0; background:transparent; color:var(--gray-200); text-decoration:underline; text-transform:none; letter-spacing:0; font-size:12px; }
+  @media(max-width:900px) {
+    .catalog-active-actions .sort-select { width:100%; min-height:40px; }
+    .catalog-active-actions #catalogActiveAreaClear { grid-column:1 / -1; justify-self:start; width:auto; }
+  }
+  .catalog-active-copy > div { min-width:0; }
+  @media(max-width:600px) {
+    .product-card .product-body { padding:10px; }
+    .product-card .product-name { font-size:14px; }
+    .product-card .product-price { font-size:23px; }
+    .catalog-active-actions > :is(button,a) { min-height:40px; }
   }
 </style>
+<link rel="stylesheet" href="rstreet-menu.css">
+<script src="rstreet-menu.js" defer></script>
+<link rel="stylesheet" href="rstreet-shipping.css">
+<script src="rstreet-shipping.js"></script>
 </head>
 <body>
 
 <!-- NAV -->
+<div class="catalog-topbar">
 <nav>
   <button type="button" class="mobile-menu-toggle" onclick="toggleCatalogMenu()" aria-label="Abrir menu" aria-expanded="false">☰</button>
   <a href="catalogo.html" class="nav-logo">R<span>.</span>Street</a>
@@ -1420,7 +1490,7 @@
   </div>
 </nav>
 
-<div class="catalog-mobile-menu" id="catalogMobileMenu" onclick="handleCatalogMenuBackdrop(event)">
+<div class="catalog-mobile-menu" id="catalogMobileMenu" data-nav-drawer role="dialog" aria-modal="true" aria-label="Menu da loja" inert onclick="handleCatalogMenuBackdrop(event)">
   <div class="catalog-mobile-menu-panel">
     <div class="catalog-mobile-menu-head">
       <div class="catalog-mobile-menu-logo">R<span>.</span>Street</div>
@@ -1457,6 +1527,7 @@
         <button class="catalog-mobile-menu-chip" onclick="setBrandFromMenu('TXC', this)">TXC</button>
         <button class="catalog-mobile-menu-chip" onclick="setBrandFromMenu('Ogochi', this)">Ogochi</button>
         <button class="catalog-mobile-menu-chip" onclick="setBrandFromMenu('Freeway', this)">Freeway</button>
+        <button class="catalog-mobile-menu-chip" onclick="setBrandFromMenu('VLCS', this)" title="Violações">VLCS</button>
       </div>
     </details>
 
@@ -1493,8 +1564,10 @@
     <button class="filter-btn" onclick="setBrandFilter('TXC', this)">TXC</button>
     <button class="filter-btn" onclick="setBrandFilter('Ogochi', this)">Ogochi</button>
     <button class="filter-btn" onclick="setBrandFilter('Freeway', this)">Freeway</button>
+    <button class="filter-btn" onclick="setBrandFilter('VLCS', this)" title="Violações">VLCS</button>
   </div>
-  <select class="sort-select" id="sortSelect" aria-label="Ordenar produtos" onchange="applyFilters()">
+  <span id="catalogSortHome" hidden></span>
+  <select class="sort-select" id="sortSelect" aria-label="Ordenar produtos" onchange="currentPage=1;applyFilters()">
     <option value="default">Ordenar por</option>
     <option value="preco_asc">Menor Preço</option>
     <option value="preco_desc">Maior Preço</option>
@@ -1504,6 +1577,7 @@
   <div class="result-count" aria-live="polite"><span id="resultLoading">Carregando produtos...</span><span id="resultReady" hidden>Mostrando <span id="resultCount">0</span> produtos</span></div>
   <!-- Botão filtrar só aparece no celular -->
   <button class="filter-mobile-btn" id="filterMobileBtn" onclick="toggleMobileFilters()">⚙️ Filtrar</button>
+</div>
 </div>
 
 <!-- HEADER -->
@@ -1630,16 +1704,14 @@
 
 <div class="catalog-active-area" id="catalogActiveArea">
   <div class="catalog-active-copy">
-    <div class="catalog-active-icon">✓</div>
     <div>
-      <div class="catalog-active-kicker">Navegação atual</div>
       <div class="catalog-active-title" id="catalogActiveAreaTitle">Catálogo completo</div>
       <div class="catalog-active-sub" id="catalogActiveAreaSub">Mostrando todos os produtos disponíveis.</div>
       <div class="catalog-active-trail" id="catalogActiveTrail"></div>
     </div>
   </div>
   <div class="catalog-active-actions">
-    <button type="button" class="catalog-filter-toggle" id="catalogSmartFilterBtn" onclick="toggleCatalogSmartFilters()">Filtros</button>
+    <button type="button" class="catalog-filter-toggle" id="catalogSmartFilterBtn" aria-controls="catalogSmartFilters" aria-expanded="false" onclick="toggleCatalogSmartFilters()">Filtrar</button>
     <a href="catalogo.html" id="catalogActiveAreaClear">Limpar tudo</a>
   </div>
 </div>
@@ -1682,31 +1754,9 @@
         <span class="brand-orbit-logo"><img src="marca-freeway.jpg" alt="Freeway" loading="lazy"></span>
         <span class="brand-orbit-name">Freeway</span>
       </button>
-    </div>
-    <div class="brand-orbit-group" aria-hidden="true">
-      <button type="button" class="brand-orbit-item" data-brand="Acostamento" tabindex="-1">
-        <span class="brand-orbit-logo"><img src="marca-acostamento-quadrado.png" alt="Acostamento" loading="lazy"></span>
-        <span class="brand-orbit-name">Acostamento</span>
-      </button>
-      <button type="button" class="brand-orbit-item" data-brand="Aeropostale" tabindex="-1">
-        <span class="brand-orbit-logo is-contain"><img src="marca-aeropostale.webp" alt="Aeropostale" loading="lazy"></span>
-        <span class="brand-orbit-name">Aeropostale</span>
-      </button>
-      <button type="button" class="brand-orbit-item" data-brand="Nike" tabindex="-1">
-        <span class="brand-orbit-logo is-contain"><img src="marca-nike.jpg" alt="Nike" loading="lazy"></span>
-        <span class="brand-orbit-name">Nike</span>
-      </button>
-      <button type="button" class="brand-orbit-item" data-brand="TXC" tabindex="-1">
-        <span class="brand-orbit-logo"><img src="marca-txc.jpg" alt="TXC" loading="lazy"></span>
-        <span class="brand-orbit-name">TXC</span>
-      </button>
-      <button type="button" class="brand-orbit-item" data-brand="Ogochi" tabindex="-1">
-        <span class="brand-orbit-logo"><img src="marca-ogochi-quadrado.png" alt="Ogochi" loading="lazy"></span>
-        <span class="brand-orbit-name">Ogochi</span>
-      </button>
-      <button type="button" class="brand-orbit-item" data-brand="Freeway" tabindex="-1">
-        <span class="brand-orbit-logo"><img src="marca-freeway.jpg" alt="Freeway" loading="lazy"></span>
-        <span class="brand-orbit-name">Freeway</span>
+      <button type="button" class="brand-orbit-item" data-brand="VLCS" onclick="setBrandFromCarousel('VLCS')" title="Violações">
+        <span class="brand-orbit-logo is-vlcs"><img src="marca-vlcs.png" alt="VLCS / Violações" loading="lazy"></span>
+        <span class="brand-orbit-name">VLCS</span>
       </button>
     </div>
     <div class="brand-orbit-group" aria-hidden="true">
@@ -1733,6 +1783,40 @@
       <button type="button" class="brand-orbit-item" data-brand="Freeway" tabindex="-1">
         <span class="brand-orbit-logo"><img src="marca-freeway.jpg" alt="Freeway" loading="lazy"></span>
         <span class="brand-orbit-name">Freeway</span>
+      </button>
+      <button type="button" class="brand-orbit-item" data-brand="VLCS" tabindex="-1">
+        <span class="brand-orbit-logo is-vlcs"><img src="marca-vlcs.png" alt="VLCS / Violações" loading="lazy"></span>
+        <span class="brand-orbit-name">VLCS</span>
+      </button>
+    </div>
+    <div class="brand-orbit-group" aria-hidden="true">
+      <button type="button" class="brand-orbit-item" data-brand="Acostamento" tabindex="-1">
+        <span class="brand-orbit-logo"><img src="marca-acostamento-quadrado.png" alt="Acostamento" loading="lazy"></span>
+        <span class="brand-orbit-name">Acostamento</span>
+      </button>
+      <button type="button" class="brand-orbit-item" data-brand="Aeropostale" tabindex="-1">
+        <span class="brand-orbit-logo is-contain"><img src="marca-aeropostale.webp" alt="Aeropostale" loading="lazy"></span>
+        <span class="brand-orbit-name">Aeropostale</span>
+      </button>
+      <button type="button" class="brand-orbit-item" data-brand="Nike" tabindex="-1">
+        <span class="brand-orbit-logo is-contain"><img src="marca-nike.jpg" alt="Nike" loading="lazy"></span>
+        <span class="brand-orbit-name">Nike</span>
+      </button>
+      <button type="button" class="brand-orbit-item" data-brand="TXC" tabindex="-1">
+        <span class="brand-orbit-logo"><img src="marca-txc.jpg" alt="TXC" loading="lazy"></span>
+        <span class="brand-orbit-name">TXC</span>
+      </button>
+      <button type="button" class="brand-orbit-item" data-brand="Ogochi" tabindex="-1">
+        <span class="brand-orbit-logo"><img src="marca-ogochi-quadrado.png" alt="Ogochi" loading="lazy"></span>
+        <span class="brand-orbit-name">Ogochi</span>
+      </button>
+      <button type="button" class="brand-orbit-item" data-brand="Freeway" tabindex="-1">
+        <span class="brand-orbit-logo"><img src="marca-freeway.jpg" alt="Freeway" loading="lazy"></span>
+        <span class="brand-orbit-name">Freeway</span>
+      </button>
+      <button type="button" class="brand-orbit-item" data-brand="VLCS" tabindex="-1">
+        <span class="brand-orbit-logo is-vlcs"><img src="marca-vlcs.png" alt="VLCS / Violações" loading="lazy"></span>
+        <span class="brand-orbit-name">VLCS</span>
       </button>
     </div>
   </div>
@@ -1761,6 +1845,7 @@
         <button class="filter-btn" onclick="setBrandFilterMobile('TXC', this)">TXC</button>
         <button class="filter-btn" onclick="setBrandFilterMobile('Ogochi', this)">Ogochi</button>
         <button class="filter-btn" onclick="setBrandFilterMobile('Freeway', this)">Freeway</button>
+        <button class="filter-btn" onclick="setBrandFilterMobile('VLCS', this)" title="Violações">VLCS</button>
       </div>
     </div>
 
@@ -1875,6 +1960,7 @@
 
   <!-- MAIN -->
   <main class="catalog-main">
+    <rstreet-frete></rstreet-frete>
     <div class="products-grid" id="productsGrid">
       <div class="loading-wrap">
         <div class="spinner"></div>
@@ -2364,8 +2450,8 @@ function getDemoProducts() {
 // FILTROS
 // ─────────────────────────────────────────────
 function setBrandFilter(brand, el) {
-  currentBrand = brand;
-  syncBrandFilterButtons(brand);
+  currentBrand = canonicalBrand(brand);
+  syncBrandFilterButtons(currentBrand);
   if (el) el.classList.add('active');
   currentPage = 1;
   applyFilters();
@@ -2389,7 +2475,7 @@ function setBrandFromCarousel(brand) {
 }
 
 function setBrandFromMenu(brand, el) {
-  currentBrand = brand || 'todos';
+  currentBrand = canonicalBrand(brand) || 'todos';
   syncBrandFilterButtons(currentBrand);
   if (el) el.classList.add('active');
   currentPage = 1;
@@ -2441,6 +2527,7 @@ function toggleCatalogSmartFilters(force) {
   const next = typeof force === 'boolean' ? force : !panel.classList.contains('is-visible');
   panel.classList.toggle('is-visible', next);
   btn?.classList.toggle('active', next);
+  btn?.setAttribute('aria-expanded', String(next));
 }
 
 function updatePrice(val) {
@@ -2457,29 +2544,8 @@ function updatePrice(val) {
   applyFilters();
 }
 
-function toggleCatalogMenu() {
-  const menu = document.getElementById('catalogMobileMenu');
-  const btn = document.querySelector('.mobile-menu-toggle');
-  if (!menu) return;
-  const open = !menu.classList.contains('open');
-  menu.classList.toggle('open', open);
-  document.body.style.overflow = open ? 'hidden' : '';
-  if (btn) {
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    btn.textContent = open ? '×' : '☰';
-  }
-}
-
-function closeCatalogMenu() {
-  const menu = document.getElementById('catalogMobileMenu');
-  const btn = document.querySelector('.mobile-menu-toggle');
-  if (menu) menu.classList.remove('open');
-  document.body.style.overflow = '';
-  if (btn) {
-    btn.setAttribute('aria-expanded', 'false');
-    btn.textContent = '☰';
-  }
-}
+function toggleCatalogMenu() { window.rstreetNavigation.toggle(); }
+function closeCatalogMenu() { window.rstreetNavigation.close(); }
 
 function handleCatalogMenuBackdrop(event) {
   if (event.target?.id === 'catalogMobileMenu') closeCatalogMenu();
@@ -2667,44 +2733,41 @@ function updateCatalogActiveArea() {
   const searchText = String(document.getElementById('searchInput')?.value || '').trim();
 
   let label = 'Catálogo completo';
-  let subText = 'Mostrando todos os produtos disponíveis.';
   if (currentCampaignTheme) {
     const campaign = currentCampaignTheme.titulo || currentCampaignTheme.nome || 'Campanha';
     label = currentCategory !== 'todos' ? `${campaign}: ${getCategoryLabel(currentCategory)}` : campaign;
-    subText = 'Você está vendo os produtos selecionados para esta campanha.';
   } else if (currentCategory !== 'todos') {
     const category = getCategoryLabel(currentCategory);
     if (currentMobileCatalogMode === 'featured') label = `Novos em ${category}`;
     else if (currentMobileCatalogMode === 'sale') label = `Ofertas em ${category}`;
     else if (currentBrand !== 'todos') label = `${category} ${currentBrand}`;
     else label = category;
-    subText = 'Filtro de categoria aplicado.';
   } else if (currentBrand !== 'todos') {
     label = `Produtos ${currentBrand}`;
-    subText = 'Filtro de marca aplicado.';
   } else if (currentMobileCatalogMode === 'featured') {
     label = 'Novos';
-    subText = 'Produtos marcados como novidade pela loja.';
   } else if (currentMobileCatalogMode === 'sale') {
     label = 'Ofertas';
-    subText = 'Produtos com condição especial no catálogo.';
   } else if (searchText) {
     label = `Busca por "${searchText}"`;
-    subText = 'Resultado da pesquisa no catálogo.';
   }
 
   const chips = getCatalogActiveChips();
   const hasArea = chips.length > 0;
   if (!hasArea) toggleCatalogSmartFilters(false);
+  const sort = document.getElementById('sortSelect');
+  const actions = area.querySelector('.catalog-active-actions');
+  const home = document.getElementById('catalogSortHome');
+  if (sort && actions && home) {
+    if (hasArea && sort.parentElement !== actions) actions.insertBefore(sort, clear);
+    if (!hasArea && sort.parentElement === actions) home.after(sort);
+  }
   area.classList.toggle('is-visible', hasArea);
   title.textContent = hasArea ? label : 'Catálogo completo';
-  sub.textContent = hasArea ? `${subText} ${filtered.length} produto(s) encontrado(s).` : 'Mostrando todos os produtos disponíveis.';
+  sub.textContent = filtered.length === 1 ? '1 produto' : `${filtered.length} produtos`;
   if (trail) {
     trail.innerHTML = chips.map(chip => `
-      <span class="catalog-active-chip" title="${escapeAttr(chip.title || chip.label)}">
-        <span>${escapeHtml(chip.label)}</span>
-        <button type="button" onclick="clearCatalogFilter(${jsStringAttr(chip.type)})" aria-label="Remover ${escapeAttr(chip.label)}">×</button>
-      </span>
+      <button type="button" class="catalog-active-chip" onclick="clearCatalogFilter(${jsStringAttr(chip.type)})" aria-label="Remover ${escapeAttr(chip.label)}"><span>${escapeHtml(chip.label)}</span><b aria-hidden="true">×</b></button>
     `).join('');
   }
   if (clear) clear.style.display = hasArea ? 'inline-flex' : 'none';
@@ -2724,10 +2787,13 @@ function getCatalogActiveChips() {
   if (currentColor !== 'todos') chips.push({ type:'color', label:`Cor: ${currentColor}` });
   if (currentSize !== 'todos') chips.push({ type:'size', label:`Tamanho: ${currentSize}` });
   if (currentStock === 'estoque') chips.push({ type:'stock', label:'Em estoque' });
+  const max = Number(document.getElementById('priceRange')?.max);
+  if (max > 0 && currentMaxPrice < max) chips.push({ type:'price', label:`Até R$ ${currentMaxPrice}` });
   return chips;
 }
 
 function clearCatalogFilter(type) {
+  if (type === 'price') return updatePrice(document.getElementById('priceRange').max);
   if (type === 'campaign') {
     currentCampaignTheme = null;
     currentMobileCatalogMode = 'all';
@@ -2831,7 +2897,9 @@ function updateMaxPrice(preserveCurrent = false) {
   const range = document.getElementById('priceRange');
   const previousMax = Number(range.max || currentMaxPrice || 0);
   const previousValue = currentMaxPrice;
-  const max = Math.ceil(Math.max(...allProducts.map(p => p.preco)) / 50) * 50;
+  const largest = allProductVariants.reduce((value, row) => row.ativo === false ? value : Math.max(value, Number(row.preco) || 0),
+    allProducts.reduce((value, p) => Math.max(value, Number(p.preco) || 0), 0));
+  const max = Math.ceil(largest / 50) * 50;
   range.max = max;
   if (preserveCurrent && previousValue < previousMax) {
     currentMaxPrice = Math.min(previousValue, max);
@@ -2847,6 +2915,11 @@ function updateMaxPrice(preserveCurrent = false) {
     mobileRange.value = currentMaxPrice;
   }
   if (mobileLabel) mobileLabel.textContent = 'R$ ' + currentMaxPrice;
+}
+
+function canonicalBrand(value) {
+  const clean = String(value || '').trim();
+  return /^(vlcs|violacoes)$/i.test(clean.normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? 'VLCS' : clean;
 }
 
 function normalizeSearchText(value) {
@@ -2904,6 +2977,7 @@ const COLOR_SEARCH_FAMILIES = [
 ].map(group => group.map(normalizeSearchText));
 
 const SEARCH_SYNONYM_FAMILIES = [
+  ['vlcs', 'violacoes', 'violações'],
   ['camisa', 'camiseta', 'tee', 'tshirt', 't shirt', 'blusa', 'blusinha'],
   ['regata', 'sem manga'],
   ['calca', 'calça', 'pants', 'jeans', 'sarja'],
@@ -3111,12 +3185,12 @@ function getCatalogBaseProducts({ includeCategory = true, includeSearch = true, 
   return allProducts.filter(p => {
     if (!p.ativo) return false;
     if (campaignProductIds && !campaignProductIds.has(Number(p.id))) return false;
-    if (includeBrand && currentBrand !== 'todos' && p.marca !== currentBrand) return false;
+    if (includeBrand && currentBrand !== 'todos' && canonicalBrand(p.marca) !== canonicalBrand(currentBrand)) return false;
     if (includeCategory && currentCategory !== 'todos' && !categoryMatches(p.categoria, currentCategory)) return false;
     if (includeStock && currentStock === 'estoque' && getCatalogProductStock(p) <= 0) return false;
     if (!campaignProductIds && currentMobileCatalogMode === 'featured' && p.destaque_catalogo !== true) return false;
     if (!campaignProductIds && currentMobileCatalogMode === 'sale' && getProductDiscountValue(p) <= 0) return false;
-    if (includePrice && p.preco > currentMaxPrice) return false;
+    if (includePrice && p.preco > currentMaxPrice && !getCatalogColorGroups(p.id).some(g => getCatalogGroupPrice(g,p).preco <= currentMaxPrice)) return false;
     if (search && !matchesProductSearch(p, search)) return false;
     return true;
   });
@@ -3127,11 +3201,16 @@ function getProductActiveVariants(productId) {
 }
 
 function productMatchesColorAndSize(product) {
+  if (currentMaxPrice < Number(document.getElementById('priceRange')?.max)) {
+    const groups = getCatalogColorGroups(product.id);
+    const search = document.getElementById('searchInput')?.value || '';
+    if (groups.length && !getCatalogVisibleColorGroups(product, groups, search).length) return false;
+  }
   if (currentColor === 'todos' && currentSize === 'todos') return true;
   const variants = getProductActiveVariants(product?.id);
   if (!variants.length) {
     const sizes = Array.isArray(product?.tamanhos) ? product.tamanhos.map(item => normalizeSearchText(item)) : [];
-    return currentColor === 'todos' && (currentSize === 'todos' || sizes.includes(normalizeSearchText(currentSize)));
+    return getCatalogProductStock(product) > 0 && currentColor === 'todos' && (currentSize === 'todos' || sizes.includes(normalizeSearchText(currentSize)));
   }
   return variants.some(v => {
     const colorOk = currentColor === 'todos' || sameCatalogText(v.cor, currentColor);
@@ -3154,6 +3233,7 @@ function updateSmartFilterOptions() {
   baseProducts.forEach(product => {
     const variants = getProductActiveVariants(product.id);
     variants.forEach(v => {
+      if (Number(v.preco ?? product.preco) > currentMaxPrice) return;
       const color = String(v.cor || '').trim();
       const size = String(v.tamanho || '').trim();
       if (color && (currentSize === 'todos' || sameCatalogText(size, currentSize))) {
@@ -3166,7 +3246,7 @@ function updateSmartFilterOptions() {
       }
       if (size && (currentColor === 'todos' || sameCatalogText(color, currentColor))) sizes.add(size);
     });
-    if (!variants.length && currentColor === 'todos' && Array.isArray(product.tamanhos)) {
+    if (!variants.length && currentColor === 'todos' && getCatalogProductStock(product) > 0 && Array.isArray(product.tamanhos)) {
       product.tamanhos.forEach(size => {
         if (String(size || '').trim()) sizes.add(String(size).trim());
       });
@@ -3175,22 +3255,22 @@ function updateSmartFilterOptions() {
 
   const colorItems = [...colors.values()];
   const colorHtml = [
-    `<button type="button" class="catalog-smart-swatch ${currentColor === 'todos' ? 'active' : ''}" onclick="setColorFilter('todos')">Todas</button>`,
+    `<button type="button" class="catalog-smart-swatch ${currentColor === 'todos' ? 'active' : ''}" aria-pressed="${currentColor === 'todos'}" onclick="setColorFilter('todos')">Todas</button>`,
     ...colorItems.map(item => {
       const active = sameCatalogText(item.label, currentColor);
       const dot = `<span class="catalog-smart-swatch-dot" style="background:${escapeAttr(item.hex)}"></span>`;
-      return `<button type="button" class="catalog-smart-swatch ${active ? 'active' : ''}" onclick="setColorFilter(${jsStringAttr(item.label)})">${dot}${escapeHtml(item.label)}</button>`;
+      return `<button type="button" class="catalog-smart-swatch ${active ? 'active' : ''}" aria-pressed="${active}" onclick="setColorFilter(${jsStringAttr(item.label)})">${dot}${escapeHtml(item.label)}</button>`;
     })
   ].join('') || '<span class="catalog-smart-empty">Nenhuma cor disponível.</span>';
   colorWrap.innerHTML = colorHtml;
   if (mobileColorWrap) mobileColorWrap.innerHTML = colorHtml;
 
-  const sizeItems = currentCategory === 'todos' ? [] : sortCatalogSizes([...sizes]);
-  const sizeHtml = currentCategory === 'todos'
-    ? '<span class="catalog-smart-empty">Escolha uma categoria para ver os tamanhos certos.</span>'
+  const sizeItems = sortCatalogSizes([...sizes]);
+  const sizeHtml = !sizeItems.length
+    ? '<span class="catalog-smart-empty">Nenhum tamanho disponível.</span>'
     : ([
-      `<button type="button" class="catalog-smart-swatch ${currentSize === 'todos' ? 'active' : ''}" onclick="setSizeFilter('todos')">Todos</button>`,
-      ...sizeItems.map(size => `<button type="button" class="catalog-smart-swatch ${sameCatalogText(size, currentSize) ? 'active' : ''}" onclick="setSizeFilter(${jsStringAttr(size)})">${escapeHtml(size)}</button>`)
+      `<button type="button" class="catalog-smart-swatch ${currentSize === 'todos' ? 'active' : ''}" aria-pressed="${currentSize === 'todos'}" onclick="setSizeFilter('todos')">Todos</button>`,
+      ...sizeItems.map(size => `<button type="button" class="catalog-smart-swatch ${sameCatalogText(size, currentSize) ? 'active' : ''}" aria-pressed="${sameCatalogText(size, currentSize)}" onclick="setSizeFilter(${jsStringAttr(size)})">${escapeHtml(size)}</button>`)
     ].join('') || '<span class="catalog-smart-empty">Nenhum tamanho disponível.</span>');
   sizeWrap.innerHTML = sizeHtml;
   if (mobileSizeWrap) mobileSizeWrap.innerHTML = sizeHtml;
@@ -3361,18 +3441,12 @@ function renderCard(p) {
   const initialStock = getCatalogGroupStock(initialGroup, p);
   const badges = renderCatalogBadges(p, initialPrice, initialStock);
 
-  const sizes = sortCatalogSizes(p.tamanhos || []).map(s =>
-    `<span class="size-tag available">${escapeHtml(s)}</span>`
-  ).join('');
-
   const oldPrice = renderCatalogOldPrice(initialPrice.preco_antigo);
   const stockInfo = renderCatalogStockInfo(initialStock, p.id);
 
   const imgContent = initialMedia
     ? renderCatalogMedia(p, initialMedia)
     : renderMissingCatalogPhoto();
-
-  const wppUrl = catalogWhatsAppUrl(p, initialColor, initialPrice.preco);
 
   return `
   <div class="product-card" data-product-id="${productId}" data-selected-color="${escapeAttr(initialColor)}" data-media-index="${initialIndex}" onclick="openCatalogProduct(${productId})" style="cursor:pointer">
@@ -3381,14 +3455,12 @@ function renderCard(p) {
         ${imgContent}
       </div>
       ${initialMediaList.length > 1 ? renderCatalogMediaArrows(productId) : ''}
-      ${renderCatalogColorSwatches(p, colorGroups)}
+      ${renderCatalogColorSwatches(p, colorGroups, initialColor)}
       <div id="catalog-badges-${productId}">${badges}</div>
     </div>
     <div class="product-body">
       <div class="product-brand">${escapeHtml(p.marca || '')}</div>
-      <div class="product-name">${escapeHtml(p.nome || '')}</div>
-      <div class="product-ref">Ref: ${escapeHtml(p.referencia || '#' + productId)}</div>
-      <div class="product-sizes">${sizes}</div>
+      <a class="product-name" data-product-link href="${escapeAttr(buildProductUrl(productId, initialColor))}" onclick="event.stopPropagation()">${escapeHtml(p.nome || '')}</a>
       <div class="product-footer">
         <div>
           <div id="catalog-old-price-${productId}">${oldPrice}</div>
@@ -3397,10 +3469,7 @@ function renderCard(p) {
           <div class="product-pix-price" id="catalog-pix-${productId}">At&eacute; 5% off no Pix</div>
           ${stockInfo}
         </div>
-        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
           <button class="btn-cart" onclick="event.stopPropagation(); openCatalogProduct(${productId})" id="cart-btn-${productId}" ${initialStock <= 0 ? 'disabled style="opacity:0.45;cursor:not-allowed"' : ''}>${initialStock <= 0 ? 'Esgotado' : 'Escolher'}</button>
-          <a href="${escapeAttr(wppUrl)}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp" onclick="event.stopPropagation()">WhatsApp</a>
-        </div>
       </div>
     </div>
   </div>`;
@@ -3725,6 +3794,8 @@ function getCatalogColorGroups(productId) {
 function getCatalogVisibleColorGroups(product, groups, search = '') {
   let visible = Array.isArray(groups) ? groups : [];
   if (!visible.length) return visible;
+  visible = visible.filter(group => getCatalogGroupPrice(group,product).preco <= currentMaxPrice &&
+    (currentStock !== 'estoque' || group.estoque > 0));
 
   if (currentColor !== 'todos') {
     visible = visible.filter(group => sameCatalogText(group.cor, currentColor));
@@ -3921,9 +3992,8 @@ function getPixPrice(value) {
   return Math.max(0, Number(value || 0) * (1 - PIX_DISCOUNT_RATE));
 }
 
-function renderCatalogColorSwatches(product, groups) {
+function renderCatalogColorSwatches(product, groups, selectedColor) {
   if (!groups || groups.length < 2) return '';
-  const selectedColor = catalogMediaState[product.id]?.color || groups[0]?.cor || '';
   return `<div class="catalog-color-swatches" aria-label="Cores disponíveis">
     ${groups.map((group, index) => {
       const image = getCatalogGroupImage(group, product);
@@ -3934,15 +4004,11 @@ function renderCatalogColorSwatches(product, groups) {
       return `<button type="button" class="catalog-color-swatch ${sameCatalogText(group.cor, selectedColor) ? 'is-active' : ''}"
         style="background:${escapeAttr(fallbackColor)}"
         title="${escapeAttr(group.cor)}"
+        aria-pressed="${sameCatalogText(group.cor, selectedColor)}"
         aria-label="Ver cor ${escapeAttr(group.cor)}"
         onclick="selectCatalogColor(event, ${Number(product.id) || 0}, ${jsStringAttr(group.cor)}, ${jsStringAttr(image)})">${swatchContent}</button>`;
     }).join('')}
   </div>`;
-}
-
-function catalogWhatsAppUrl(product, color, price) {
-  const message = `Olá! Tenho interesse no produto: *${product.nome}* (Ref: ${product.referencia || product.id})${color ? ' - Cor: ' + color : ''} - Valor: R$ ${formatCatalogPrice(price)}`;
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
 function selectCatalogColor(event, productId, color, imageUrl) {
@@ -3953,8 +4019,6 @@ function selectCatalogColor(event, productId, color, imageUrl) {
   const group = getCatalogColorGroups(productId).find(g => sameCatalogText(g.cor, color));
   const price = getCatalogGroupPrice(group, product);
   const stock = getCatalogGroupStock(group, product);
-  const whatsApp = card.querySelector('.btn-whatsapp');
-  if (whatsApp && product) whatsApp.href = catalogWhatsAppUrl(product, color, price.preco);
   card.dataset.selectedColor = color || '';
   card.dataset.mediaIndex = '0';
   catalogMediaState[productId] = { color: color || '', mediaIndex: 0 };
@@ -3978,8 +4042,11 @@ function selectCatalogColor(event, productId, color, imageUrl) {
     cartBtn.style.opacity = stock <= 0 ? '0.45' : '';
     cartBtn.style.cursor = stock <= 0 ? 'not-allowed' : '';
   }
-  card.querySelectorAll('.catalog-color-swatch').forEach(btn => btn.classList.remove('is-active'));
-  event.currentTarget?.classList.add('is-active');
+  card.querySelectorAll('.catalog-color-swatch').forEach(btn => {
+    const selected = btn === event.currentTarget;
+    btn.classList.toggle('is-active', selected);
+    btn.setAttribute('aria-pressed', String(selected));
+  });
   card.querySelectorAll('[data-product-link]').forEach(link => {
     link.href = buildProductUrl(productId, color);
   });
@@ -4289,7 +4356,7 @@ function checkCatalogUrlParams() {
   if (marca) {
     const btn = Array.from(document.querySelectorAll('#brandFilters .filter-btn'))
       .find(b => sameCatalogText(b.textContent.trim(), marca));
-    currentBrand = marca.trim();
+    currentBrand = canonicalBrand(marca.trim());
     syncBrandFilterButtons(currentBrand);
     if (btn) {
       document.querySelectorAll('#brandFilters .filter-btn').forEach(b => b.classList.remove('active'));
@@ -4351,7 +4418,7 @@ function openMobileFilterTab(tab) {
 }
 
 function setBrandFilterMobile(brand, el) {
-  currentBrand = brand;
+  currentBrand = canonicalBrand(brand);
   syncBrandFilterButtons(brand);
   if (el) el.classList.add('active');
   currentPage = 1;

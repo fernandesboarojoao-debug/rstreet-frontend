@@ -92,7 +92,7 @@ test('an earlier lookup for the same CEP cannot overwrite the latest address', a
   const pending = [], alerts = [];
   const nodes = new Map();
   const element = id => {
-    if (!nodes.has(id)) nodes.set(id, { value: id === 'f-cep' ? '13720-000' : '', innerHTML: '',
+    if (!nodes.has(id)) nodes.set(id, { value: id === 'f-cep' ? '13720-000' : '', innerHTML: '', style:{},
       classList: { add() {}, remove() {} }, focus() {} });
     return nodes.get(id);
   };
@@ -102,7 +102,7 @@ test('an earlier lookup for the same CEP cannot overwrite the latest address', a
     atualizarFreteManual() { throw new Error('A superseded request must not reset shipping'); },
     fetch: () => new Promise(resolve => pending.push(data => resolve({ ok: true, json: async () => data }))),
   });
-  load('checkout.html', 'function resetFrete()', 'function normalizarTexto(', scope);
+  load('checkout.html', 'function resetFrete()', 'function calcularFretesPorEndereco(', scope);
   load('checkout.html', 'async function buscarCEP()', 'function atualizarFreteManual()', scope);
   const first = scope.buscarCEP(), second = scope.buscarCEP();
   pending[1]({ localidade: 'Cidade atual', uf: 'SP', logradouro: 'Rua atual' });

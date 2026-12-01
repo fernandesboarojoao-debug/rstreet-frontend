@@ -1,0 +1,22 @@
+[data-nav-drawer][role="dialog"] {
+  display:block;
+  visibility:hidden;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity 200ms ease, visibility 0s linear 230ms;
+}
+[data-nav-drawer][role="dialog"].open {
+  visibility:visible;
+  pointer-events:auto;
+  opacity:1;
+  transition-delay:0s;
+}
+[data-nav-drawer] > :first-child {
+  transform:translateX(-102%);
+  transition:transform 230ms cubic-bezier(.2,.75,.22,1);
+  overscroll-behavior:contain;
+}
+[data-nav-drawer].open > :first-child { transform:translateX(0); }
+@media(prefers-reduced-motion:reduce) {
+  [data-nav-drawer][role="dialog"], [data-nav-drawer] > :first-child { transition:none; }
+}
