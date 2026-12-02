@@ -176,6 +176,11 @@
     footer { padding:24px 20px; }
   }
 
+  @media(max-width:900px){
+    /* The actions already include WhatsApp; avoid covering order details. */
+    body.order-confirmation .rstreet-whatsapp-float { display:none; }
+  }
+
   @media(max-width:560px){
     nav { padding:14px 18px; }
     .nav-logo { font-size:24px; letter-spacing:4px; }
@@ -195,7 +200,7 @@
   }
 </style>
 </head>
-<body>
+<body class="order-confirmation">
 
 <nav>
   <a href="index.html" class="nav-logo">R<span>.</span>Street</a>
