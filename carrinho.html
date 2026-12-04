@@ -98,7 +98,8 @@
     transition:background 0.2s; display:flex; align-items:center; justify-content:center;
     font-family:'Inter',sans-serif;
   }
-  .qty-btn:hover { background:var(--gold); color:var(--black); }
+  .qty-btn:hover:not(:disabled) { background:var(--gold); color:var(--black); }
+  .qty-btn:disabled { opacity:0.4; cursor:not-allowed; }
   .qty-num {
     width:40px; height:36px; background:var(--gray-900); border:none;
     color:var(--white); text-align:center; font-size:14px; font-weight:600;
@@ -494,7 +495,7 @@ function render() {
           <button type="button" class="qty-btn" aria-label="Diminuir quantidade de ${escapeAttr(item.nome || 'Produto')}" onclick="changeQty(${idx}, -1)">−</button>
           <input class="qty-num" type="number" value="${item.qty}" min="1" max="99"
             aria-label="Quantidade de ${escapeAttr(item.nome || 'Produto')}" onchange="setQty(${idx}, this.value)" readonly>
-          <button type="button" class="qty-btn" aria-label="Aumentar quantidade de ${escapeAttr(item.nome || 'Produto')}" onclick="changeQty(${idx}, +1)">+</button>
+          <button type="button" class="qty-btn" aria-label="Aumentar quantidade de ${escapeAttr(item.nome || 'Produto')}" onclick="changeQty(${idx}, +1)" ${!stockValidationOk || item.qty >= (Number(item.estoque) || 0) ? 'disabled' : ''}>+</button>
         </div>
         <button type="button" class="remove-btn" aria-label="Remover ${escapeAttr(item.nome || 'Produto')} do carrinho" onclick="removeItem(${idx})">✕ Remover</button>
       </div>
