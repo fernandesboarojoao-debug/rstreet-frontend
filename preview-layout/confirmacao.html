@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<script src="preview-sandbox.js"></script>
+<link rel="stylesheet" href="preview-sandbox.css">
+<script src="rstreet-checkout-state.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Situação do pedido | R Street</title>
+<meta name="referrer" content="no-referrer">
+
+
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="rstreet-tracking.js"></script>
+<link rel="stylesheet" href="preview-fonts.css">
+<style>
+  :root {
+    --black:#0a0a0a; --white:#ffffff; --gold:#c8a96e; --gold-d:#8a6f3e;
+    --gold-bg:rgba(200,169,110,0.08); --gray-900:#111; --gray-800:#1a1a1a;
+    --gray-700:#242424; --gray-400:#888; --gray-200:#ccc;
+    --border:rgba(255,255,255,0.07); --green:#4caf50; --red:#e63946;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { max-width:100%; overflow-x:hidden; }
+  body { background:var(--black); color:var(--white); font-family:'Inter',sans-serif; min-height:100vh; }
+
+  nav {
+    background:rgba(10,10,10,0.97); backdrop-filter:blur(20px);
+    border-bottom:1px solid rgba(200,169,110,0.15);
+    padding:18px 60px; display:flex; align-items:center; justify-content:space-between;
+    position:sticky; top:0; z-index:100;
+  }
+  .nav-logo { font-family:'Bebas Neue',sans-serif; font-size:26px; letter-spacing:5px; color:var(--white); text-decoration:none; }
+  .nav-logo span { color:var(--gold); }
+
+  /* STATUS HEADER */
+  .status-header {
+    text-align:center; padding:80px 60px 60px;
+    position:relative; overflow:hidden;
+    background:var(--gray-900); border-bottom:1px solid var(--border);
+  }
+  .status-header::before {
+    content:''; position:absolute; inset:0;
+    background:radial-gradient(ellipse at center, rgba(76,175,80,0.06) 0%, transparent 70%);
+  }
+  .status-icon-wrap {
+    width:96px; height:96px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 24px; position:relative; z-index:1;
+  }
+  .status-icon-wrap.success { background:rgba(76,175,80,0.15); border:2px solid rgba(76,175,80,0.4); }
+  .status-icon-wrap.pending { background:rgba(255,152,0,0.15); border:2px solid rgba(255,152,0,0.4); }
+  .status-icon-wrap.failed { background:rgba(230,57,70,0.15); border:2px solid rgba(230,57,70,0.4); }
+  .status-icon { font-size:48px; }
+  .status-title {
+    font-family:'Bebas Neue',sans-serif; font-size:clamp(48px,7vw,80px);
+    line-height:1; margin-bottom:12px; position:relative; z-index:1;
+  }
+  .status-title.success { color:var(--green); }
+  .status-title.pending { color:#ff9800; }
+  .status-title.failed { color:var(--red); }
+  .status-sub { font-size:16px; color:var(--gray-200); max-width:500px; margin:0 auto; line-height:1.6; position:relative; z-index:1; }
+  .status-id {
+    display:inline-block; margin-top:16px; background:var(--gray-800);
+    border:1px solid var(--border); border-radius:3px; padding:8px 20px;
+    font-size:13px; color:var(--gray-400); position:relative; z-index:1;
+  }
+  .status-id strong { color:var(--gold); font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:2px; }
+
+  /* CONTENT */
+  .confirm-layout {
+    max-width:900px; margin:0 auto; padding:48px 60px 80px;
+    display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:24px; align-items:start;
+  }
+  .confirm-layout:not(.has-order) { display:block; max-width:540px; }
+  .confirm-layout [hidden], .status-id:empty { display:none; }
+  .confirm-layout > div, .order-item-info { min-width:0; }
+  .order-item-name,.order-item-meta,.status-id,.total-row { overflow-wrap:anywhere; }
+  .total-row { gap:12px; }
+  .total-row > :last-child { text-align:right; }
+
+  /* ORDER DETAILS */
+  .detail-card {
+    background:var(--gray-900); border:1px solid var(--border);
+    border-radius:4px; padding:28px; margin-bottom:20px;
+  }
+  .detail-card-title {
+    font-family:'Bebas Neue',sans-serif; font-size:24px;
+    margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:10px;
+  }
+  .info-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:14px; }
+  .info-row:last-child { border-bottom:none; }
+  .info-key { color:var(--gray-400); }
+  .info-val { font-weight:500; text-align:right; }
+
+  .items-list { display:flex; flex-direction:column; gap:14px; }
+  .order-item { display:flex; gap:14px; align-items:center; }
+  .order-item-img {
+    width:56px; height:70px; background:var(--gray-800); border-radius:2px;
+    overflow:hidden; border:1px solid var(--border); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:22px;
+  }
+  .order-item-img img { width:100%; height:100%; object-fit:cover; }
+  .order-item-info { flex:1; }
+  .order-item-name { font-size:14px; font-weight:600; margin-bottom:2px; }
+  .order-item-meta { font-size:12px; color:var(--gray-400); }
+  .order-item-price { font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--gold); }
+
+  /* TOTALS CARD */
+  .totals-card {
+    background:var(--gray-900); border:1px solid var(--border);
+    border-radius:4px; padding:28px; position:sticky; top:90px;
+  }
+  .totals-title { font-family:'Bebas Neue',sans-serif; font-size:24px; margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid var(--border); }
+  .total-row { display:flex; justify-content:space-between; font-size:14px; padding:6px 0; }
+  .total-row .lbl { color:var(--gray-400); }
+  .grand-total { display:flex; justify-content:space-between; margin-top:14px; padding-top:14px; border-top:1px solid rgba(200,169,110,0.3); }
+  .grand-total .lbl { font-size:13px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--gold); }
+  .grand-total .val { font-family:'Bebas Neue',sans-serif; font-size:32px; color:var(--gold); }
+
+  /* ACTIONS */
+  .actions-card {
+    background:var(--gray-900); border:1px solid var(--border);
+    border-radius:4px; padding:24px; margin-top:20px;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .btn-gold {
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    background:var(--gold); color:var(--black); padding:14px 24px;
+    font-size:13px; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+    text-decoration:none; border-radius:2px; transition:all 0.3s; border:none; cursor:pointer;
+    font-family:'Inter',sans-serif; width:100%; text-align:center;
+  }
+  .btn-gold:hover { background:var(--gold-d); color:var(--white); }
+  .btn-outline {
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    background:transparent; color:var(--white); padding:14px 24px;
+    font-size:13px; font-weight:600; letter-spacing:1px; text-transform:uppercase;
+    text-decoration:none; border-radius:2px; transition:all 0.3s;
+    border:1px solid rgba(255,255,255,0.15); font-family:'Inter',sans-serif;
+  }
+  .btn-outline:hover { border-color:var(--gold); color:var(--gold); }
+  .btn-wpp {
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    background:#25d366; color:#fff; padding:14px 24px;
+    font-size:13px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+    text-decoration:none; border-radius:2px; transition:all 0.3s; border:none;
+    font-family:'Inter',sans-serif;
+  }
+  .btn-wpp:hover { background:#1db954; }
+
+  /* NEXT STEPS */
+  .next-steps { margin-top:28px; }
+  .next-title { font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--gray-400); font-weight:600; margin-bottom:16px; }
+  .next-step { display:flex; gap:14px; padding:14px 0; border-bottom:1px solid var(--border); }
+  .next-step:last-child { border-bottom:none; }
+  .next-step-num {
+    width:28px; height:28px; border-radius:50%; background:var(--gold-bg);
+    border:1px solid rgba(200,169,110,0.3); color:var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; flex-shrink:0;
+  }
+  .next-step-text { font-size:13px; color:var(--gray-200); line-height:1.6; }
+  .next-step-text strong { color:var(--white); }
+
+  footer { background:var(--gray-900); border-top:1px solid var(--border); padding:32px 60px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-top:40px; }
+  .footer-logo { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:4px; }
+  .footer-logo span { color:var(--gold); }
+  .footer-copy { font-size:12px; color:var(--gray-400); }
+
+  @media(max-width:900px){
+    nav { padding:14px 20px; }
+    .status-header { padding:60px 20px 40px; }
+    .confirm-layout { grid-template-columns:minmax(0,1fr); padding:24px 20px 60px; }
+    .totals-card { position:static; }
+    footer { padding:24px 20px; }
+  }
+
+  @media(max-width:900px){
+    /* The actions already include WhatsApp; avoid covering order details. */
+    body.order-confirmation .rstreet-whatsapp-float { display:none; }
+  }
+
+  @media(max-width:560px){
+    nav { padding:14px 18px; }
+    .nav-logo { font-size:24px; letter-spacing:4px; }
+    .status-header { padding:48px 18px 34px; }
+    .status-icon-wrap { width:78px; height:78px; }
+    .status-icon { font-size:38px; }
+    .status-title { font-size:44px; }
+    .status-sub { font-size:14px; }
+    .confirm-layout { padding:22px 18px 52px; gap:24px; }
+    .detail-card, .totals-card, .actions-card { padding:22px; }
+    .info-row { flex-direction:column; gap:4px; }
+    .info-val { text-align:left; overflow-wrap:anywhere; }
+    .order-item { align-items:flex-start; }
+    .order-item-price { white-space:nowrap; }
+    .btn-gold, .btn-outline, .btn-wpp { min-height:44px; line-height:1.25; }
+    .footer-copy { line-height:1.6; }
+  }
+</style>
+</head>
+<body class="order-confirmation">
+
+<nav>
+  <a href="index.html" class="nav-logo">R<span>.</span>Street</a>
+</nav>
+
+<!-- STATUS HEADER (preenchido por JS) -->
+<div class="status-header" id="statusHeader">
+  <div class="status-icon-wrap pending" id="statusIcon" aria-hidden="true">
+    <span class="status-icon">…</span>
+  </div>
+  <h1 class="status-title pending" id="statusTitle">Situação do pedido</h1>
+  <p class="status-sub" id="statusSub" role="status">Consulte o pagamento em Acompanhar pedido.</p>
+  <div class="status-id" id="statusId"></div>
+</div>
+
+<div class="confirm-layout" id="confirmLayout">
+  <!-- DETALHES -->
+  <div id="orderDetails" hidden>
+    <div class="detail-card">
+      <div class="detail-card-title">📦 Itens do Pedido</div>
+      <div class="items-list" id="orderItems">
+        <div style="color:var(--gray-400);font-size:14px">Carregando itens...</div>
+      </div>
+    </div>
+
+    <div class="next-steps" id="nextSteps" hidden>
+      <div class="next-title">Próximos Passos</div>
+      <div class="next-step">
+        <div class="next-step-num">1</div>
+        <div class="next-step-text"><strong>Acompanhe seu pedido</strong><br>Use o número do pedido na página “Acompanhar pedido” para consultar cada atualização.</div>
+      </div>
+      <div class="next-step">
+        <div class="next-step-num">2</div>
+        <div class="next-step-text"><strong>Separação</strong><br>Nossa equipe irá separar e embalar seus produtos com cuidado.</div>
+      </div>
+      <div class="next-step">
+        <div class="next-step-num">3</div>
+        <div class="next-step-text" id="deliveryStep"><strong>Entrega</strong><br>Consulte as próximas atualizações em Acompanhar pedido.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOTALS + ACTIONS -->
+  <div>
+    <div class="totals-card" id="orderTotals" hidden>
+      <div class="totals-title">Resumo</div>
+      <div class="total-row"><span class="lbl">Subtotal</span><span id="cfSubtotal">—</span></div>
+      <div class="total-row"><span class="lbl">Frete</span><span id="cfFrete">—</span></div>
+      <div class="total-row" id="discountRow" hidden><span class="lbl">Desconto</span><span id="cfDesconto"></span></div>
+      <div class="total-row"><span class="lbl">Pagamento</span><span id="cfPagamento">—</span></div>
+      <div class="grand-total">
+        <span class="lbl">Total</span>
+        <span class="val" id="cfTotal">—</span>
+      </div>
+    </div>
+
+    <div class="actions-card">
+      <a href="catalogo.html" class="btn-gold">🛍 Continuar Comprando</a>
+      <a href="acompanhar.html" class="btn-outline" id="trackingLink">Acompanhar pedido</a>
+      <a href="https://wa.me/5519993111599" target="_blank" rel="noopener noreferrer" class="btn-wpp">💬 Dúvidas? WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">R<span>.</span>Street</div>
+  <div class="footer-copy">© 2024 R Street Moda Masculina · São José do Rio Pardo - SP</div>
+</footer>
+
+<script>
+const BACKEND_BASE = 'https://preview.invalid/api';
+
+function fmt(v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ','); }
+function readStoredJson(storage, key, fallback) {
+  try { return JSON.parse(storage.getItem(key) || JSON.stringify(fallback)); }
+  catch { storage.removeItem(key); return fallback; }
+}
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[char]));
+}
+function escapeAttr(value) {
+  return escapeHtml(value).replace(/`/g, '&#96;');
+}
+function safeImageUrl(value) {
+  const url = String(value || '').trim();
+  if (!url) return '';
+  if (/^https?:\/\//i.test(url) || /^data:image\/(?:jpeg|png|webp|gif);base64,/i.test(url)) return url;
+  return '';
+}
+
+const PAYMENT_LABELS = {
+  credit_card: '💳 Cartão de Crédito',
+  debit_card: '🏦 Cartão de Débito',
+  pix: '⚡ PIX',
+  bolbradesco: '📄 Boleto',
+  account_money: '💰 Conta Mercado Pago',
+};
+
+const STATUS_MAP = {
+  checking: { icon:'…', cls:'pending', title:'Consultando pagamento', sub:'Estamos conferindo o retorno do pagamento.' },
+  unavailable: { icon:'…', cls:'pending', title:'Consulte seu pedido', sub:'Não foi possível confirmar o pagamento por este link. Consulte o pedido com o e-mail da compra antes de tentar pagar novamente.' },
+  no_order: { icon:'…', cls:'pending', title:'Situação do pedido', sub:'Para consultar uma compra, use o número do pedido e o e-mail informado no checkout.' },
+  approved: { icon:'✅', cls:'success', title:'Pedido Confirmado!', sub:'Seu pagamento foi aprovado. Em breve você receberá os detalhes por e-mail.' },
+  pending:  { icon:'⏳', cls:'pending', title:'Aguardando Pagamento', sub:'Seu pedido foi criado! Complete o pagamento para confirmarmos.' },
+  cancelled: { icon:'⏳', cls:'pending', title:'Pagamento não Finalizado', sub:'Seu pagamento não foi concluído. Seu carrinho foi mantido para você tentar novamente.' },
+  failure:  { icon:'❌', cls:'failed',  title:'Pagamento Recusado', sub:'Houve um problema com seu pagamento. Tente novamente ou use outra forma de pagamento.' },
+  in_process: { icon:'⏳', cls:'pending', title:'Pagamento em Análise', sub:'Seu pagamento está sendo analisado. Em breve confirmaremos seu pedido.' },
+  stock_issue: { icon:'⚠️', cls:'pending', title:'Pagamento Confirmado', sub:'Recebemos seu pagamento, mas precisamos revisar a disponibilidade de um item. A loja entrará em contato com você.' },
+  refunded: { icon:'↩', cls:'pending', title:'Pagamento Reembolsado', sub:'O pagamento deste pedido foi reembolsado.' },
+  charged_back: { icon:'↩', cls:'pending', title:'Pagamento Estornado', sub:'O pagamento deste pedido foi estornado.' },
+};
+
+const STORE_HOURS_TEXT = 'segunda a sexta das 9h às 18h, sábado das 9h às 13h. Domingo fechado.';
+
+function getStoreOpenStatus(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Sao_Paulo',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  const day = dayMap[values.weekday];
+  const minutes = Number(values.hour) * 60 + Number(values.minute);
+  const ranges = {
+    1: [9 * 60, 18 * 60],
+    2: [9 * 60, 18 * 60],
+    3: [9 * 60, 18 * 60],
+    4: [9 * 60, 18 * 60],
+    5: [9 * 60, 18 * 60],
+    6: [9 * 60, 13 * 60],
+  };
+  const range = ranges[day];
+  return { isOpen: Boolean(range && minutes >= range[0] && minutes < range[1]) };
+}
+
+function updateStoreHoursStep() {
+  const step = document.querySelectorAll('.next-step-text')[1];
+  if (!step) return;
+  const status = getStoreOpenStatus();
+  step.innerHTML = status.isOpen
+    ? `<strong>Separação</strong><br>Estamos abertos agora. Nossa equipe irá separar e embalar seu pedido durante o horário de atendimento. Atendimento: ${STORE_HOURS_TEXT}`
+    : `<strong>Separação</strong><br>Estamos fechados agora. Seu pedido foi recebido; vamos separar e embalar no próximo horário de funcionamento. Atendimento: ${STORE_HOURS_TEXT}`;
+}
+
+function statusFromPedido(pedido, fallback) {
+  const status = String(pedido?.status || '').toLowerCase();
+  if (status === 'pendente') return 'pending';
+  if (status === 'pago' || status === 'approved') return 'approved';
+  if (status === 'estoque_indisponivel') return 'stock_issue';
+  if (status === 'em_analise' || status === 'in_process') return 'in_process';
+  if (status === 'cancelado' || status === 'cancelled') return 'cancelled';
+  if (status === 'reembolsado' || status === 'refunded') return 'refunded';
+  if (status === 'estornado' || status === 'charged_back') return 'charged_back';
+  if (['recusado','rejected','failure'].includes(status)) return 'failure';
+  return fallback || 'pending';
+}
+
+function renderStatus(status, pedidoId = '') {
+  const safeStatus = STATUS_MAP[status] ? status : 'pending';
+  const data = STATUS_MAP[safeStatus];
+  document.getElementById('statusIcon').className = `status-icon-wrap ${data.cls}`;
+  document.getElementById('statusIcon').innerHTML = `<span class="status-icon">${data.icon}</span>`;
+  document.getElementById('statusTitle').className = `status-title ${data.cls}`;
+  document.getElementById('statusTitle').textContent = data.title;
+  document.getElementById('statusSub').textContent = data.sub;
+  if (pedidoId) document.getElementById('statusId').innerHTML = `Pedido: <strong>#${escapeHtml(pedidoId)}</strong>`;
+}
+
+function normalizeBackendPedido(pedido, itens) {
+  if (!pedido) return null;
+  return {
+    pedido_id: pedido.id,
+    itens: (itens || []).map(item => ({
+      id: item.produto_id,
+      produto_id: item.produto_id,
+      produto_variante_id: item.produto_variante_id || null,
+      nome: item.nome_produto,
+      quantidade: Number(item.quantidade) || 1,
+      preco_unitario: Number(item.preco_unitario) || 0,
+      cor: item.cor || null,
+      tamanho: item.tamanho || null,
+    })),
+    frete: { valor: Number(pedido.frete_valor) || 0, tipo: pedido.frete_tipo },
+    total: Number(pedido.total) || 0,
+    metodo_pagamento: pedido.metodo_pagamento,
+    status: pedido.status,
+  };
+}
+
+async function loadPedidoFromBackend(pedidoId, paymentId) {
+  if (!/^[1-9]\d*$/.test(pedidoId) || !/^\d{1,30}$/.test(paymentId)) return null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    try {
+      const res = await fetch(`${BACKEND_BASE}/pedidos/confirmacao`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pedido_id: pedidoId, payment_id: paymentId }),
+        signal: controller.signal,
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (String(data?.pedido?.id) !== String(pedidoId) || !Array.isArray(data.itens)) return null;
+        return normalizeBackendPedido(data.pedido, data.itens);
+      }
+      if ([400,401,403,404,429].includes(res.status)) return null;
+    } catch {}
+    finally {
+      clearTimeout(timeout);
+    }
+    if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 1200 * (attempt + 1)));
+  }
+  return null;
+}
+
+async function restaurarCarrinhoSePagamentoNaoConcluiu(finalStatus, pedido, pedidoLocal) {
+  if (finalStatus === 'approved' || finalStatus === 'stock_issue') {
+    const orderId = pedido?.pedido_id || pedido?.id;
+    const localMatches = String(pedidoLocal?.pedido_id || '') === String(orderId);
+    const token = localMatches ? pedidoLocal?.checkout_token : null;
+    await window.RStreetCheckoutState?.complete(orderId, token);
+    try {
+      const attempt = readStoredJson(sessionStorage, 'rstreet_checkout_attempt', null);
+      if (token && attempt?.token === token) sessionStorage.removeItem('rstreet_checkout_attempt');
+    } catch { /* O comprovante continua disponível quando o navegador bloqueia o armazenamento. */ }
+    return;
+  }
+  // Failed payments keep their reserved checkout available for a safe retry.
+  // The backend decides whether it can be resumed or needs a new attempt.
+}
+
+function trackApprovedPurchase(pedido) {
+  if (!pedido || !window.RStreetTrack) return;
+  const orderId = pedido.pedido_id || pedido.id || '';
+  if (!orderId) return;
+  const key = `rstreet_purchase_tracked_${orderId}`;
+  if (localStorage.getItem(key) === '1') return;
+  window.RStreetTrack.purchase(pedido);
+  localStorage.setItem(key, '1');
+}
+
+async function init() {
+  updateStoreHoursStep();
+  const params = new URLSearchParams(window.location.search);
+  let pedidoLocal;
+  try { pedidoLocal = readStoredJson(sessionStorage, 'rstreet_pedido', null); } catch {}
+  const pedidoId = params.get('pedido_id') || params.get('external_reference') || pedidoLocal?.pedido_id || '';
+  if (!/^[1-9]\d*$/.test(pedidoId) || !Number.isSafeInteger(Number(pedidoId))) return renderStatus('no_order');
+  document.getElementById('trackingLink').href = 'acompanhar.html?pedido=' + pedidoId;
+  const paymentId = params.get('payment_id') || params.get('collection_id') || params.get('id') || '';
+  renderStatus('checking', pedidoId);
+
+  // Only a verified backend response can confirm payment; URL parameters are untrusted.
+  const pedidoBackend = await loadPedidoFromBackend(pedidoId, paymentId);
+  const pedido = pedidoBackend || (String(pedidoLocal?.pedido_id || '') === String(pedidoId) && Array.isArray(pedidoLocal?.itens) ? pedidoLocal : null);
+  const finalStatus = pedidoBackend ? statusFromPedido(pedidoBackend, 'unavailable') : 'unavailable';
+  renderStatus(finalStatus, pedidoId);
+
+  if (pedido) {
+    document.getElementById('confirmLayout').classList.add('has-order');
+    document.getElementById('orderDetails').hidden = false;
+    document.getElementById('orderTotals').hidden = false;
+    document.getElementById('nextSteps').hidden = finalStatus !== 'approved';
+    if (/retirada/i.test(pedido.frete?.tipo || '')) {
+      document.getElementById('deliveryStep').innerHTML = '<strong>Retirada na loja</strong><br>Aguarde o aviso de que seu pedido está pronto antes de vir à loja.';
+    }
+
+    // Itens
+    document.getElementById('orderItems').innerHTML = pedido.itens.map(item => {
+      const img = safeImageUrl(item.imagem);
+      return `
+      <div class="order-item">
+        <div class="order-item-img">
+          ${img ? `<img src="${escapeAttr(img)}" alt="${escapeAttr(item.nome)}">` : '👕'}
+        </div>
+        <div class="order-item-info">
+          <div class="order-item-name">${escapeHtml(item.nome)}</div>
+          <div class="order-item-meta">Qtd: ${escapeHtml(item.quantidade)}${item.cor ? ' · Cor: ' + escapeHtml(item.cor) : ''}${item.tamanho ? ' · Tam: ' + escapeHtml(item.tamanho) : ''}</div>
+        </div>
+        <div class="order-item-price">${fmt(item.preco_unitario * item.quantidade)}</div>
+      </div>
+    `;
+    }).join('');
+
+    // Totais
+    const subtotal = pedido.itens.reduce((s,i) => s + i.preco_unitario * i.quantidade, 0);
+    const discount = Math.round((subtotal + pedido.frete.valor - pedido.total) * 100) / 100;
+    if (discount > 0) {
+      document.getElementById('discountRow').hidden = false;
+      document.getElementById('cfDesconto').textContent = '− ' + fmt(discount);
+    }
+    document.getElementById('cfSubtotal').textContent = fmt(subtotal);
+    document.getElementById('cfFrete').textContent = pedido.frete.valor > 0 ? fmt(pedido.frete.valor) : 'Grátis';
+    document.getElementById('cfPagamento').textContent = PAYMENT_LABELS[pedido.metodo_pagamento] || String(pedido.metodo_pagamento || '');
+    document.getElementById('cfTotal').textContent = fmt(pedido.total);
+  }
+
+  if (pedidoBackend) await restaurarCarrinhoSePagamentoNaoConcluiu(finalStatus, pedidoBackend, pedidoLocal);
+  if (finalStatus === 'approved' && pedidoBackend) {
+    try { trackApprovedPurchase(pedido); } catch {}
+    if (String(pedidoLocal?.pedido_id || '') === String(pedido?.pedido_id || '')) {
+      try { sessionStorage.removeItem('rstreet_pedido'); } catch {}
+    }
+  }
+}
+
+init();
+</script>
+</body>
+</html>

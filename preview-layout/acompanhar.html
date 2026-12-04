@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<script src="preview-sandbox.js"></script>
+<link rel="stylesheet" href="preview-sandbox.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acompanhar Pedido | R Street</title>
+<meta name="description" content="Acompanhe o status do seu pedido R Street usando o número do pedido e e-mail.">
+
+
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="R Street">
+<meta property="og:title" content="Acompanhar Pedido | R Street">
+<meta property="og:description" content="Consulte pagamento, envio e rastreio do seu pedido R Street.">
+<meta property="og:url" content="https://preview.invalid/acompanhar.html">
+<meta property="og:image" content="https://preview.invalid/rstreet-social-image.jpg">
+<meta property="og:image:secure_url" content="https://preview.invalid/rstreet-social-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="960">
+<meta property="og:image:alt" content="Logo R Street Moda Masculina">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://preview.invalid/rstreet-social-image.jpg">
+<script src="rstreet-tracking.js"></script>
+<link rel="stylesheet" href="preview-fonts.css">
+<style>
+  :root{--black:#0a0a0a;--white:#fff;--gold:#c8a96e;--gray:#aaa;--surface:#151515;--border:rgba(255,255,255,.08);--red:#e63946;--green:#4caf50}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--black);color:var(--white);font-family:Inter,Arial,sans-serif;min-height:100vh}
+  nav{padding:18px 7vw;border-bottom:1px solid rgba(200,169,110,.18);display:flex;justify-content:space-between;align-items:center}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:5px;color:var(--white);text-decoration:none}.logo span{color:var(--gold)}
+  nav a{color:var(--gray);text-decoration:none;font-size:13px;text-transform:uppercase;letter-spacing:1px}
+  .catalog-return{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:11px 16px;border:1px solid var(--gold);border-radius:4px;background:var(--gold);color:#111;font-weight:700;letter-spacing:0;text-transform:none}
+  .catalog-return:hover{background:#e0c48e;border-color:#e0c48e}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+  @media(max-width:480px){nav{padding:14px 16px;gap:12px}.logo{font-size:24px;letter-spacing:2px}.catalog-return{font-size:12px;padding:10px}h1{font-size:42px}}
+  main{max-width:760px;margin:0 auto;padding:52px 20px 70px}
+  h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(42px,8vw,72px);letter-spacing:2px;color:var(--gold);line-height:.95;margin-bottom:18px}
+  .intro{color:var(--gray);line-height:1.7;margin-bottom:28px}
+  .box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:22px}
+  label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:1.3px;color:var(--gold);margin-bottom:8px}
+  input{width:100%;background:#0f0f0f;border:1px solid var(--border);color:var(--white);padding:14px;border-radius:4px;margin-bottom:14px;font-size:15px}
+  button{width:100%;background:var(--gold);color:#111;border:0;padding:15px;border-radius:4px;font-weight:800;text-transform:uppercase;letter-spacing:1px;cursor:pointer}
+  .msg{margin-top:16px;padding:14px;border-radius:4px;display:none}
+  .msg.error{display:block;background:rgba(230,57,70,.12);border:1px solid rgba(230,57,70,.35);color:#ff8b94}
+  .result{display:none;margin-top:20px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:22px}
+  .result.open{display:block}
+  .row{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--border);padding:10px 0;color:#ddd}
+  .row strong{color:var(--gold)}
+  .row > *{min-width:0;overflow-wrap:anywhere}.row strong{text-align:right}.items{overflow-wrap:anywhere}
+   .items{margin-top:14px;color:#ddd;line-height:1.8}
+   .track{display:inline-block;margin-top:12px;color:var(--gold);text-decoration:none}
+   .timeline{margin-top:22px;border-top:1px solid var(--border);padding-top:18px}
+   .timeline-title{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+   .timeline-item{position:relative;padding:0 0 18px 22px;border-left:1px solid rgba(200,169,110,.35);margin-left:6px}
+   .timeline-item:last-child{padding-bottom:0;border-left-color:transparent}
+   .timeline-dot{position:absolute;left:-5px;top:3px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(200,169,110,.12)}
+   .timeline-item{overflow-wrap:anywhere}
+   .timeline-item strong{display:block;color:#fff;font-size:13px;margin-bottom:3px}.timeline-item p{color:var(--gray);font-size:12px;line-height:1.5}.timeline-date{display:block;color:#aaa;font-size:11px;margin-top:5px}
+   @media(max-width:560px){input{font-size:16px}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="index.html">R<span>.</span>Street</a>
+  <a class="catalog-return" href="catalogo.html"><span aria-hidden="true">&#8592;</span> Voltar ao catálogo</a>
+</nav>
+<main>
+  <h1>Acompanhar Pedido</h1>
+  <p class="intro">Digite o número do pedido e o e-mail usado na compra para consultar pagamento, envio e rastreio.</p>
+  <form class="box" onsubmit="consultarPedido(event)">
+    <label for="pedidoId">Número do pedido</label>
+    <input id="pedidoId" inputmode="numeric" pattern="[1-9][0-9]*" required placeholder="Ex: 48">
+    <label for="pedidoEmail">E-mail da compra</label>
+    <input id="pedidoEmail" type="email" autocomplete="email" required placeholder="seuemail@exemplo.com">
+    <button type="submit" id="btnConsultar">Consultar pedido</button>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </form>
+  <div class="result" id="resultado" aria-live="polite"></div>
+</main>
+<script>
+const BACKEND_BASE = 'https://preview.invalid/api';
+const ENVIO_LABEL = {
+  aguardando_envio: 'Aguardando envio',
+  em_preparacao: 'Pedido em preparação',
+  enviado: 'Enviado',
+  entregue: 'Entregue',
+  retirada_disponivel: 'Retirada disponível',
+  retirado: 'Retirado'
+};
+
+const PAGAMENTO_LABEL = {
+  pago: 'Pago',
+  pendente: 'Aguardando pagamento',
+  processando_pagamento: 'Processando pagamento',
+  em_analise: 'Em análise',
+  recusado: 'Recusado',
+  cancelado: 'Cancelado',
+  estoque_indisponivel: 'Pagamento confirmado - revisão de estoque',
+  reembolsado: 'Reembolsado',
+  estornado: 'Estornado'
+};
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+function safeHttpUrl(value) {
+  const clean = String(value || '').trim();
+  if (!clean) return '';
+  try {
+    const url = new URL(clean);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function fmtMoney(value) {
+  return 'R$ ' + Number(value || 0).toFixed(2).replace('.', ',');
+}
+
+function fmtDate(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+}
+
+function renderTimeline(pedido, updates) {
+  const history = Array.isArray(updates) ? updates : [];
+  const items = history.length ? history : [{
+    titulo: 'Status atual do pedido',
+    descricao: `${PAGAMENTO_LABEL[pedido.status] || pedido.status}. ${ENVIO_LABEL[pedido.envio_status] || 'Aguardando envio'}.`,
+    criado_em: pedido.atualizado_em || pedido.criado_em
+  }];
+  return `<div class="timeline"><div class="timeline-title">Atualizações do pedido</div>${items.map(item => `<div class="timeline-item"><span class="timeline-dot"></span><strong>${escapeHtml(item.titulo || 'Atualização')}</strong><p>${escapeHtml(item.descricao || '')}</p><span class="timeline-date">${escapeHtml(fmtDate(item.criado_em))}</span></div>`).join('')}</div>`;
+}
+
+function showError(text) {
+  const msg = document.getElementById('msg');
+  msg.textContent = text;
+  msg.className = 'msg error';
+}
+
+let trackingController = null;
+
+function resetTrackingResult() {
+  trackingController?.abort();
+  trackingController = null;
+  document.getElementById('resultado').className = 'result';
+  document.getElementById('resultado').innerHTML = '';
+  document.getElementById('msg').className = 'msg';
+  document.getElementById('msg').textContent = '';
+  const button = document.getElementById('btnConsultar');
+  button.disabled = false;
+  button.textContent = 'Consultar pedido';
+}
+
+async function consultarPedido(event) {
+  event?.preventDefault();
+  const id = document.getElementById('pedidoId').value.trim();
+  const email = document.getElementById('pedidoEmail').value.trim();
+  const btn = document.getElementById('btnConsultar');
+  if (btn.disabled) return;
+  const msg = document.getElementById('msg');
+  const resultado = document.getElementById('resultado');
+  msg.className = 'msg';
+  msg.textContent = '';
+  resultado.className = 'result';
+  resultado.innerHTML = '';
+
+  if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id)) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return showError('Informe um número de pedido válido e o e-mail da compra.');
+  }
+
+  const controller = new AbortController();
+  trackingController = controller;
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  btn.disabled = true;
+  btn.textContent = 'Consultando...';
+  try {
+    const res = await fetch(`${BACKEND_BASE}/pedidos/acompanhar`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, email }),
+      signal: controller.signal,
+    });
+    if (trackingController !== controller) return;
+    if (!res.ok) return showError(res.status === 404 ? 'Pedido não encontrado. Confira o número e o e-mail da compra.'
+      : res.status === 429 ? 'Muitas consultas. Aguarde um pouco e tente novamente.'
+      : 'Não foi possível consultar agora. Tente novamente em instantes.');
+    const data = await res.json();
+    if (trackingController !== controller) return;
+    if (controller.signal.aborted) throw new Error();
+    const p = data?.pedido;
+    const itens = data?.itens;
+    const updates = data?.atualizacoes ?? [];
+    const rows = list => Array.isArray(list) && list.every(row => row && typeof row === 'object' && !Array.isArray(row));
+    if (String(p?.id) !== id || typeof p.status !== 'string' || !p.status.trim()
+        || !['number', 'string'].includes(typeof p.total) || !String(p.total).trim()
+        || !Number.isFinite(Number(p.total)) || Number(p.total) < 0 || !rows(itens) || !rows(updates)) throw new Error();
+    const trackingUrl = safeHttpUrl(p.rastreio_url);
+    resultado.innerHTML = `
+      <div class="row"><span>Pedido</span><strong>#${escapeHtml(p.id)}</strong></div>
+      <div class="row"><span>Status do pagamento</span><strong>${escapeHtml(PAGAMENTO_LABEL[p.status] || p.status)}</strong></div>
+      <div class="row"><span>Status do envio</span><strong>${escapeHtml(ENVIO_LABEL[p.envio_status] || 'Aguardando envio')}</strong></div>
+      <div class="row"><span>Total</span><strong>${fmtMoney(p.total)}</strong></div>
+      ${p.codigo_rastreio ? `<div class="row"><span>Rastreio</span><strong>${escapeHtml(p.codigo_rastreio)}</strong></div>` : ''}
+      ${trackingUrl ? `<a class="track" href="${escapeHtml(trackingUrl)}" target="_blank" rel="noopener noreferrer">Abrir rastreio</a>` : ''}
+       <div class="items">
+        <strong>Itens</strong><br>
+        ${itens.map(i => `${escapeHtml(i.quantidade)}x ${escapeHtml(i.nome_produto)}${i.cor ? ' - '+escapeHtml(i.cor) : ''}${i.tamanho ? ' / '+escapeHtml(i.tamanho) : ''}`).join('<br>') || 'Itens indisponíveis'}
+       </div>
+       ${renderTimeline(p, updates)}`;
+    resultado.className = 'result open';
+  } catch {
+    if (trackingController === controller) showError(controller.signal.aborted
+      ? 'A consulta demorou mais que o esperado. Tente novamente.'
+      : 'Não foi possível consultar agora. Tente novamente em instantes.');
+  } finally {
+    clearTimeout(timeout);
+    if (trackingController === controller) {
+      trackingController = null;
+      btn.disabled = false;
+      btn.textContent = 'Consultar pedido';
+    }
+  }
+}
+['pedidoId', 'pedidoEmail'].forEach(id => document.getElementById(id).addEventListener('input', resetTrackingResult));
+const linkedOrder = new URLSearchParams(location.search).get('pedido');
+if (/^[1-9][0-9]{0,14}$/.test(linkedOrder || '')) document.getElementById('pedidoId').value = linkedOrder;
+</script>
+</body>
+</html>

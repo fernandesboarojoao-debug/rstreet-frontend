@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<script src="preview-sandbox.js"></script>
+<link rel="stylesheet" href="preview-sandbox.css">
+<script src="rstreet-checkout-state.js"></script>
+<script src="rstreet-catalog-data.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carrinho | R Street Moda Masculina</title>
+
+
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="rstreet-tracking.js"></script>
+<link rel="stylesheet" href="preview-fonts.css">
+<style>
+  :root {
+    --black:#0a0a0a; --white:#ffffff; --gold:#c8a96e; --gold-d:#8a6f3e;
+    --gold-bg:rgba(200,169,110,0.08); --gray-900:#111; --gray-800:#1a1a1a;
+    --gray-700:#242424; --gray-400:#888; --gray-200:#ccc;
+    --border:rgba(255,255,255,0.07); --green:#4caf50; --red:#e63946;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { max-width:100%; overflow-x:hidden; }
+  body { background:var(--black); color:var(--white); font-family:'Inter',sans-serif; min-height:100vh; }
+
+  nav {
+    background:rgba(10,10,10,0.97); backdrop-filter:blur(20px);
+    border-bottom:1px solid rgba(200,169,110,0.15);
+    padding:18px 60px; display:flex; align-items:center; justify-content:space-between;
+    position:sticky; top:0; z-index:100;
+  }
+  .nav-logo { font-family:'Bebas Neue',sans-serif; font-size:26px; letter-spacing:5px; color:var(--white); text-decoration:none; }
+  .nav-logo span { color:var(--gold); }
+  .nav-links { display:flex; gap:24px; list-style:none; align-items:center; }
+  .nav-links a { color:var(--gray-200); text-decoration:none; font-size:13px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; transition:color 0.2s; }
+  .nav-links a:hover { color:var(--gold); }
+
+  .page-header {
+    background:var(--gray-900); padding:60px 60px 48px;
+    border-bottom:1px solid var(--border); position:relative; overflow:hidden;
+  }
+  .page-header::before {
+    content:'CARRINHO'; position:absolute; right:-10px; top:50%; transform:translateY(-50%);
+    font-family:'Bebas Neue',sans-serif; font-size:180px; color:rgba(255,255,255,0.02);
+    letter-spacing:20px; pointer-events:none;
+  }
+  .page-label { font-size:11px; letter-spacing:4px; text-transform:uppercase; color:var(--gold); margin-bottom:10px; }
+  .page-title { font-family:'Bebas Neue',sans-serif; font-size:64px; line-height:1; }
+  .page-title span { color:var(--gold); }
+
+  .cart-layout {
+    max-width:1200px; margin:0 auto; padding:48px 60px 80px;
+    display:grid; grid-template-columns:1fr 380px; gap:40px; align-items:start;
+  }
+
+  /* ITEMS */
+  .cart-items-wrap {}
+  .cart-section-title {
+    font-size:11px; letter-spacing:3px; text-transform:uppercase;
+    color:var(--gray-400); font-weight:600; margin-bottom:20px;
+    padding-bottom:12px; border-bottom:1px solid var(--border);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .clear-btn {
+    background:none; border:1px solid rgba(230,57,70,0.3); color:var(--red);
+    padding:4px 12px; border-radius:2px; font-size:11px; font-weight:600;
+    letter-spacing:1px; text-transform:uppercase; cursor:pointer;
+    transition:all 0.2s; font-family:'Inter',sans-serif;
+  }
+  .clear-btn:hover { background:var(--red); color:var(--white); }
+
+  .cart-item {
+    display:grid; grid-template-columns:100px 1fr auto;
+    gap:20px; align-items:center;
+    padding:20px 0; border-bottom:1px solid var(--border);
+    transition:opacity 0.3s;
+  }
+  .cart-item.removing { opacity:0; transform:translateX(-20px); transition:all 0.3s; }
+  .item-img {
+    width:100px; height:125px; background:var(--gray-800);
+    border-radius:3px; overflow:hidden; border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    font-size:36px; color:var(--gray-400); flex-shrink:0;
+  }
+  .item-img img { width:100%; height:100%; object-fit:cover; }
+  .item-info { min-width:0; overflow-wrap:anywhere; }
+  .item-brand { font-size:10px; letter-spacing:3px; color:var(--gold); text-transform:uppercase; font-weight:700; margin-bottom:4px; }
+  .item-name { font-size:16px; font-weight:600; margin-bottom:6px; line-height:1.3; }
+  .item-meta { font-size:12px; color:var(--gray-400); margin-bottom:16px; display:flex; flex-wrap:wrap; gap:6px; }
+  .item-meta span { background:var(--gray-800); border:1px solid var(--border); padding:2px 8px; border-radius:2px; line-height:1.3; max-width:100%; overflow-wrap:anywhere; }
+  .item-price { font-family:'Bebas Neue',sans-serif; font-size:24px; color:var(--gold); }
+
+  .item-controls { display:flex; flex-direction:column; align-items:flex-end; gap:16px; }
+  .qty-wrap { display:flex; align-items:center; gap:0; border:1px solid var(--border); border-radius:2px; overflow:hidden; }
+  .qty-btn {
+    width:36px; height:36px; background:var(--gray-800); border:none;
+    color:var(--white); font-size:18px; cursor:pointer;
+    transition:background 0.2s; display:flex; align-items:center; justify-content:center;
+    font-family:'Inter',sans-serif;
+  }
+  .qty-btn:hover { background:var(--gold); color:var(--black); }
+  .qty-num {
+    width:40px; height:36px; background:var(--gray-900); border:none;
+    color:var(--white); text-align:center; font-size:14px; font-weight:600;
+    font-family:'Inter',sans-serif;
+  }
+  .remove-btn {
+    background:none; border:none; color:var(--gray-400); cursor:pointer;
+    font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase;
+    transition:color 0.2s; padding:4px 0; font-family:'Inter',sans-serif;
+  }
+  .remove-btn:hover { color:var(--red); }
+
+  /* EMPTY */
+  .cart-empty {
+    text-align:center; padding:100px 40px;
+    display:none; flex-direction:column; align-items:center; gap:20px;
+  }
+  .cart-empty.show { display:flex; }
+  .empty-icon { font-size:72px; opacity:0.3; }
+  .empty-title { font-family:'Bebas Neue',sans-serif; font-size:42px; }
+  .empty-sub { font-size:15px; color:var(--gray-400); }
+  .btn-gold {
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--gold); color:var(--black); padding:14px 32px;
+    font-size:13px; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+    text-decoration:none; border-radius:2px; transition:all 0.3s; border:none; cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  .btn-gold:hover { background:var(--gold-d); color:var(--white); transform:translateY(-2px); }
+
+  /* SUMMARY */
+  .cart-summary {
+    background:var(--gray-900); border:1px solid var(--border);
+    border-radius:4px; padding:28px; position:sticky; top:90px;
+  }
+  .summary-title {
+    font-family:'Bebas Neue',sans-serif; font-size:28px;
+    margin-bottom:24px; padding-bottom:16px; border-bottom:1px solid var(--border);
+  }
+  .summary-row {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 0; font-size:14px; border-bottom:1px solid rgba(255,255,255,0.04);
+  }
+  .summary-row:last-of-type { border-bottom:none; }
+  .summary-label { color:var(--gray-400); }
+  .summary-val { font-weight:600; }
+  .summary-total {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:16px; padding-top:16px; border-top:1px solid rgba(200,169,110,0.3);
+  }
+  .total-label { font-size:13px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--gold); }
+  .total-val { font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--gold); }
+  .summary-shipping {
+    background:var(--gold-bg); border:1px solid rgba(200,169,110,0.2);
+    border-radius:3px; padding:12px 14px; margin:16px 0;
+    font-size:13px; color:var(--gray-200); line-height:1.5;
+  }
+  .summary-shipping strong { color:var(--gold); }
+  .btn-checkout {
+    width:100%; padding:16px; background:var(--gold); border:none;
+    color:var(--black); font-size:14px; font-weight:700; letter-spacing:2px;
+    text-transform:uppercase; cursor:pointer; border-radius:2px;
+    transition:all 0.3s; margin-top:20px; font-family:'Inter',sans-serif;
+    text-decoration:none; display:block; text-align:center;
+  }
+  .btn-checkout:hover { background:var(--gold-d); color:var(--white); transform:translateY(-1px); }
+  .btn-checkout:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
+  .continue-link {
+    display:block; text-align:center; margin-top:14px;
+    color:var(--gray-400); text-decoration:none; font-size:13px;
+    transition:color 0.2s;
+  }
+  .continue-link:hover { color:var(--gold); }
+  .summary-count { font-size:12px; color:var(--gray-400); margin-bottom:8px; }
+
+  /* TOAST */
+  .toast-wrap { position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:8px; }
+  .toast { background:var(--gray-900); border:1px solid rgba(200,169,110,0.3); border-radius:6px; padding:12px 18px; font-size:13px; display:flex; align-items:center; gap:8px; box-shadow:0 8px 32px rgba(0,0,0,0.4); animation:slideIn 0.3s ease; }
+  @keyframes slideIn { from{transform:translateX(120%)} to{transform:translateX(0)} }
+
+  footer { background:var(--gray-900); border-top:1px solid var(--border); padding:32px 60px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  .footer-logo { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:4px; }
+  .footer-logo span { color:var(--gold); }
+  .footer-copy { font-size:12px; color:var(--gray-400); }
+
+  @media(max-width:900px){
+    nav { padding:14px 20px; }
+    .nav-links { display:none; }
+    .page-header { padding:40px 20px 32px; }
+    .page-title { font-size:48px; }
+    .cart-layout { grid-template-columns:1fr; padding:24px 20px 60px; gap:24px; }
+    .cart-summary { position:static; }
+    .cart-item { grid-template-columns:80px 1fr; }
+    .item-controls { grid-column:1/-1; flex-direction:row; justify-content:space-between; align-items:center; }
+    footer { padding:24px 20px; }
+  }
+
+  @media(max-width:560px){
+    nav { padding:14px 18px; gap:12px; }
+    .nav-logo { font-size:24px; letter-spacing:4px; flex-shrink:0; }
+    .page-header { padding:34px 20px 28px; }
+    .page-header::before { font-size:120px; right:-70px; letter-spacing:12px; }
+    .page-title { font-size:46px; }
+    .cart-layout { padding:24px 20px 52px; }
+    .cart-empty { padding:72px 0 56px; gap:16px; }
+    .empty-icon { font-size:58px; }
+    .empty-title { font-size:36px; line-height:1; }
+    .empty-sub { max-width:280px; line-height:1.6; }
+    .btn-gold, .btn-checkout { min-height:44px; justify-content:center; }
+    .cart-summary { padding:24px; }
+    .summary-row { align-items:flex-start; flex-direction:column; gap:4px; }
+    .summary-total { gap:12px; flex-wrap:wrap; }
+    .summary-val { min-width:0; max-width:100%; text-align:left; overflow-wrap:anywhere; }
+    .total-val { min-width:0; max-width:58%; text-align:right; overflow-wrap:anywhere; }
+    .summary-shipping { overflow-wrap:anywhere; }
+    .cart-item { grid-template-columns:72px 1fr; gap:14px; }
+    .item-img { width:72px; height:92px; }
+    .item-name { font-size:15px; line-height:1.35; }
+    .item-meta { gap:5px; margin-bottom:12px; }
+    .item-meta span { font-size:11px; padding:3px 7px; }
+    .item-controls { gap:12px; }
+    .footer-copy { line-height:1.6; }
+  }
+  .nav-return { display:inline-flex; align-items:center; min-height:44px; padding:8px 12px; border:1px solid var(--gold); border-radius:3px; color:var(--gold); text-decoration:none; font-size:13px; }
+  .nav-return:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">R<span>.</span>Street</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Início</a></li>
+    <li><a href="catalogo.html">Catálogo</a></li>
+    <li><a href="carrinho.html" style="color:var(--gold)">Carrinho</a></li>
+  </ul>
+  <a href="catalogo.html" class="nav-return">← Voltar ao catálogo</a>
+</nav>
+
+<div class="page-header">
+  <div class="page-label">R Street Moda Masculina</div>
+  <h1 class="page-title">Meu <span>Carrinho</span></h1>
+</div>
+
+<div class="cart-layout">
+  <!-- ITEMS -->
+  <div>
+    <div class="cart-section-title">
+      <span id="itemsLabel">Produtos</span>
+      <button class="clear-btn" onclick="clearCart()" id="clearBtn">Limpar carrinho</button>
+    </div>
+
+    <div class="cart-empty" id="cartEmpty">
+      <div class="empty-icon">🛒</div>
+      <div class="empty-title">Carrinho vazio</div>
+      <div class="empty-sub">Adicione produtos do catálogo para continuar</div>
+      <a href="catalogo.html" class="btn-gold">Ver Catálogo</a>
+    </div>
+
+    <div id="cartItemsList"></div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="cart-summary">
+    <div class="summary-title">Resumo</div>
+    <div class="summary-count" id="summaryCount">0 itens</div>
+    <div class="summary-row">
+      <span class="summary-label">Subtotal</span>
+      <span class="summary-val" id="subtotalVal">R$ 0,00</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-label">Frete</span>
+      <span class="summary-val" id="freteVal">—</span>
+    </div>
+    <div class="summary-shipping">
+      🚚 <strong>Frete calculado no checkout</strong> com base no seu CEP.
+    </div>
+    <div class="summary-total">
+      <span class="total-label">Total</span>
+      <span class="total-val" id="totalVal">R$ 0,00</span>
+    </div>
+    <a href="checkout.html" class="btn-checkout" id="checkoutBtn">Finalizar Compra →</a>
+    <a href="catalogo.html" class="continue-link">← Continuar comprando</a>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">R<span>.</span>Street</div>
+  <div class="footer-copy">© 2024 R Street Moda Masculina · São José do Rio Pardo - SP</div>
+</footer>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+const SUPABASE_URL = 'https://preview.invalid';
+const SUPABASE_KEY = 'PREVIEW_NO_DATABASE_KEY';
+let latestProducts = [];
+let latestVariants = [];
+let stockValidationOk = false;
+let stockErrorShown = false;
+let stockRequestVersion = 0;
+
+// ─── CARRINHO UTILS ─────────────────────────────────
+function getCart() {
+  try {
+    const cart = JSON.parse(localStorage.getItem('rstreet_cart') || '[]');
+    return Array.isArray(cart) ? cart.filter(item => item && typeof item === 'object' &&
+      Number.isSafeInteger(Number(item.id)) && Number(item.id) > 0 &&
+      Number.isSafeInteger(Number(item.qty)) && Number(item.qty) > 0)
+      .map(item => ({ ...item, id: Number(item.id), qty: Number(item.qty) })) : [];
+  } catch { return []; }
+}
+function saveCart(cart) {
+  try { localStorage.setItem('rstreet_cart', JSON.stringify(cart)); }
+  catch { toast('Não foi possível salvar o carrinho neste navegador. Seus itens anteriores foram mantidos.'); return false; }
+  updateCartBadge();
+  return true;
+}
+function updateCartBadge() {
+  const cart = getCart();
+  const total = cart.reduce((s, i) => s + i.qty, 0);
+  document.querySelectorAll('.cart-badge').forEach(b => {
+    b.textContent = total;
+    b.style.display = total > 0 ? 'flex' : 'none';
+  });
+}
+function fmt(v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ','); }
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+function escapeAttr(value) {
+  return escapeHtml(value).replace(/\\/g, '\\\\');
+}
+
+async function loadLatestProducts() {
+  if (document.activeElement?.matches('#cartItemsList input')) return;
+  const request = ++stockRequestVersion;
+  try {
+    const [prodRes, varRes] = await Promise.all([
+      (globalThis.RStreetCatalogData?.fetchAll || fetch)(`${SUPABASE_URL}/rest/v1/produtos?select=id,estoque,ativo,preco`, {
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }, signal: AbortSignal.timeout(12000)
+      }),
+      (globalThis.RStreetCatalogData?.fetchAll || fetch)(`${SUPABASE_URL}/rest/v1/produto_variantes?select=id,produto_id,estoque,ativo,preco,imagem_url,imagens`, {
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }, signal: AbortSignal.timeout(12000)
+      })
+    ]);
+    if (!prodRes.ok || !varRes.ok) throw new Error('Falha ao consultar estoque.');
+    const [products, variants] = await Promise.all([prodRes.json(), varRes.json()]);
+    if (request !== stockRequestVersion) return;
+    if (!Array.isArray(products) || !Array.isArray(variants)) throw new Error('Resposta de estoque inválida.');
+    if (document.activeElement?.matches('#cartItemsList input')) return;
+    const changed = !stockValidationOk || JSON.stringify(products) !== JSON.stringify(latestProducts) || JSON.stringify(variants) !== JSON.stringify(latestVariants);
+    [latestProducts, latestVariants] = [products, variants];
+    stockValidationOk = true;
+    stockErrorShown = false;
+    syncCartWithStock();
+    if (changed) render();
+  } catch {
+    if (request !== stockRequestVersion) return;
+    stockValidationOk = false;
+    if (!document.activeElement?.matches('#cartItemsList input')) render();
+    if (!stockErrorShown) {
+      stockErrorShown = true;
+      toast('Não foi possível confirmar o estoque agora. Tente novamente em instantes.');
+    }
+  }
+}
+
+function syncCartWithStock() {
+  const cart = getCart();
+  if (!stockValidationOk || !cart.length) return;
+  let changed = false;
+  const notices = [];
+  const consolidados = new Map();
+  cart.forEach(item => {
+    const key = `${Number(item.id)}:${Number(item.produto_variante_id) || 0}`;
+    const existente = consolidados.get(key);
+    if (existente) {
+      existente.qty += Math.max(1, Number(item.qty) || 1);
+      changed = true;
+    } else {
+      consolidados.set(key, { ...item, qty: Math.max(1, Number(item.qty) || 1) });
+    }
+  });
+
+  const next = [...consolidados.values()].map(item => {
+    const held = window.RStreetCheckoutState?.preserve(item);
+    if (held) return held;
+    const original = JSON.stringify(item);
+    const product = latestProducts.find(p => Number(p.id) === Number(item.id));
+    if (!product) {
+      changed = true;
+      notices.push(`${item.nome} não está mais disponível e foi removido do carrinho.`);
+      return null;
+    }
+    let estoque = product.ativo === false ? 0 : Math.max(0, Number(product.estoque) || 0);
+    item = { ...item, preco: Number(product.preco) };
+    const productHasVariants = latestVariants.some(v => Number(v.produto_id) === Number(item.id) && v.ativo !== false);
+    if (productHasVariants && !item.produto_variante_id) {
+      changed = true;
+      notices.push(`${item.nome} precisa de cor e tamanho. Escolha novamente no produto.`);
+      return null;
+    }
+    if (item.produto_variante_id) {
+      const variant = latestVariants.find(v => Number(v.id) === Number(item.produto_variante_id));
+      if (!variant || Number(variant.produto_id) !== Number(item.id) || variant.ativo === false || Number(variant.estoque) <= 0) {
+        changed = true;
+        notices.push(`${item.nome}${item.cor ? ' - '+item.cor : ''}${item.tamanho ? ' / '+item.tamanho : ''} esgotou ou não está mais disponível e foi removido do carrinho.`);
+        return null;
+      }
+      estoque = Math.max(0, Number(variant.estoque) || 0);
+      if (variant.preco !== null && variant.preco !== undefined) item = { ...item, preco: Number(variant.preco) };
+      const variantImages = Array.isArray(variant.imagens) && variant.imagens.length ? variant.imagens : variant.imagem_url ? [variant.imagem_url] : [];
+      if (variantImages[0]) item = { ...item, imagem: variantImages[0] };
+    }
+    if (estoque <= 0) {
+      changed = true;
+      notices.push(`${item.nome} esgotou e foi removido do carrinho.`);
+      return null;
+    }
+    const qty = Math.min(item.qty, estoque);
+    if (qty !== item.qty || item.estoque !== estoque) changed = true;
+    if (original !== JSON.stringify(item)) changed = true;
+    if (qty !== item.qty) notices.push(`A quantidade de ${item.nome} foi ajustada para ${qty}.`);
+    return { ...item, qty, estoque };
+  }).filter(item => item && item.qty > 0);
+  if (changed || next.length !== cart.length) {
+    if (saveCart(next) === false) { stockValidationOk = false; render(); return; }
+    (notices.length ? notices : ['Carrinho atualizado conforme o estoque atual.']).slice(0, 3).forEach(toast);
+    render();
+  }
+}
+
+// ─── RENDER ─────────────────────────────────────────
+function render() {
+  const cart = getCart();
+  const list = document.getElementById('cartItemsList');
+  const empty = document.getElementById('cartEmpty');
+  const checkoutBtn = document.getElementById('checkoutBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const canCheckout = cart.length > 0 && stockValidationOk;
+  checkoutBtn.setAttribute('aria-disabled', String(!canCheckout));
+  checkoutBtn.tabIndex = canCheckout ? 0 : -1;
+
+  if (cart.length === 0) {
+    empty.classList.add('show');
+    list.innerHTML = '';
+    clearBtn.style.display = 'none';
+    checkoutBtn.setAttribute('disabled', true);
+    checkoutBtn.style.pointerEvents = 'none';
+    checkoutBtn.style.opacity = '0.4';
+  } else {
+    empty.classList.remove('show');
+    clearBtn.style.display = '';
+    if (stockValidationOk) {
+      checkoutBtn.removeAttribute('disabled');
+      checkoutBtn.style.pointerEvents = '';
+      checkoutBtn.style.opacity = '';
+    } else {
+      checkoutBtn.setAttribute('disabled', true);
+      checkoutBtn.style.pointerEvents = 'none';
+      checkoutBtn.style.opacity = '0.4';
+    }
+  }
+
+  document.getElementById('itemsLabel').textContent =
+    cart.length === 1 ? '1 produto' : `${cart.length} produtos`;
+  const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+  document.getElementById('summaryCount').textContent = `${totalItems} ${totalItems === 1 ? 'item' : 'itens'}`;
+
+  list.innerHTML = cart.map((item, idx) => `
+    <div class="cart-item" id="item-${idx}">
+      <div class="item-img">
+        ${item.imagem ? `<img src="${escapeAttr(item.imagem)}" alt="${escapeAttr(item.nome || 'Produto')}">` : '👕'}
+      </div>
+      <div class="item-info">
+        <div class="item-brand">${escapeHtml(item.marca || 'R Street')}</div>
+        <div class="item-name">${escapeHtml(item.nome || 'Produto')}</div>
+        <div class="item-meta">
+          ${item.cor ? `<span>Cor: ${escapeHtml(item.cor)}</span>` : ''}
+          ${item.tamanho ? `<span>Tamanho: ${escapeHtml(item.tamanho)}</span>` : ''}
+          <span>Ref: ${escapeHtml(item.referencia || '#'+item.id)}</span>
+        </div>
+        <div class="item-price">${fmt(item.preco * item.qty)}</div>
+        ${item.qty > 1 ? `<div style="font-size:12px;color:var(--gray-400);margin-top:2px">${fmt(item.preco)} cada</div>` : ''}
+      </div>
+      <div class="item-controls">
+        <div class="qty-wrap">
+          <button type="button" class="qty-btn" aria-label="Diminuir quantidade de ${escapeAttr(item.nome || 'Produto')}" onclick="changeQty(${idx}, -1)">−</button>
+          <input class="qty-num" type="number" value="${item.qty}" min="1" max="99"
+            aria-label="Quantidade de ${escapeAttr(item.nome || 'Produto')}" onchange="setQty(${idx}, this.value)" readonly>
+          <button type="button" class="qty-btn" aria-label="Aumentar quantidade de ${escapeAttr(item.nome || 'Produto')}" onclick="changeQty(${idx}, +1)">+</button>
+        </div>
+        <button type="button" class="remove-btn" aria-label="Remover ${escapeAttr(item.nome || 'Produto')} do carrinho" onclick="removeItem(${idx})">✕ Remover</button>
+      </div>
+    </div>
+  `).join('');
+
+  updateTotals(cart);
+}
+
+function updateTotals(cart) {
+  const subtotal = cart.reduce((s,i) => s + i.preco * i.qty, 0);
+  document.getElementById('subtotalVal').textContent = fmt(subtotal);
+  document.getElementById('freteVal').textContent = 'Calcular no checkout';
+  document.getElementById('totalVal').textContent = fmt(subtotal);
+}
+
+// ─── AÇÕES ──────────────────────────────────────────
+function changeQty(idx, delta) {
+  const cart = getCart();
+  if (!cart[idx]) return;
+  const estoque = Number(cart[idx].estoque);
+  const max = Number.isFinite(estoque) && estoque >= 0 ? estoque : Math.max(1, Number(cart[idx].qty) || 1);
+  if (delta > 0 && cart[idx].qty >= max) {
+    toast(`Temos apenas ${max} unidade(s) disponível(is).`);
+    return;
+  }
+  cart[idx].qty = Math.max(1, cart[idx].qty + delta);
+  if (saveCart(cart) === false) return;
+  render();
+}
+
+function setQty(idx, val) {
+  const cart = getCart();
+  if (!cart[idx]) return;
+  const estoque = Number(cart[idx].estoque);
+  const max = Number.isFinite(estoque) && estoque >= 0 ? estoque : Math.max(1, Number(cart[idx].qty) || 1);
+  cart[idx].qty = Math.min(max, Math.max(1, parseInt(val) || 1));
+  if (saveCart(cart) === false) return;
+  render();
+}
+
+function removeItem(idx) {
+  const selected = getCart()[idx];
+  if (!selected) return;
+  const el = document.getElementById('item-' + idx);
+  if (el) el.classList.add('removing');
+  setTimeout(() => {
+    const cart = getCart();
+    const currentIndex = cart.findIndex(item => Number(item.id) === Number(selected.id)
+      && Number(item.produto_variante_id || 0) === Number(selected.produto_variante_id || 0)
+      && (item.checkoutLineId || null) === (selected.checkoutLineId || null));
+    if (currentIndex < 0) return;
+    cart.splice(currentIndex, 1);
+    if (saveCart(cart) === false) { el?.classList.remove('removing'); return; }
+    render();
+    toast('Produto removido do carrinho.');
+  }, 300);
+}
+
+function clearCart() {
+  if (!confirm('Remover todos os itens do carrinho?')) return;
+  if (saveCart([]) === false) return;
+  render();
+  toast('Carrinho esvaziado.');
+}
+
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  const icon = document.createElement('span');
+  const text = document.createElement('span');
+  icon.textContent = '🗑';
+  text.textContent = String(msg || '');
+  el.append(icon, text);
+  document.getElementById('toastWrap').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ─── INIT ────────────────────────────────────────────
+document.getElementById('checkoutBtn').addEventListener('click', event => {
+  if (!stockValidationOk || !getCart().length) {
+    event.preventDefault();
+    toast('Aguarde a confirmação do estoque antes de continuar.');
+  }
+});
+render();
+loadLatestProducts();
+window.addEventListener('storage', e => {
+  if (e.key === 'rstreet_products_changed') loadLatestProducts();
+  if (e.key === 'rstreet_cart') {
+    render();
+    loadLatestProducts();
+  }
+});
+setInterval(loadLatestProducts, 15000);
+</script>
+</body>
+</html>

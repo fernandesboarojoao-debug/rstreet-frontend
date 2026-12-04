@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<script src="preview-sandbox.js"></script>
+<link rel="stylesheet" href="preview-sandbox.css">
+<script src="rstreet-checkout-state.js"></script>
+<script src="rstreet-catalog-data.js"></script>
+<script src="rstreet-backend-connection.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout | R Street Moda Masculina</title>
+
+
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="rstreet-tracking.js"></script>
+<link rel="stylesheet" href="preview-fonts.css">
+<style>
+  :root {
+    --black:#0a0a0a; --white:#ffffff; --gold:#c8a96e; --gold-d:#8a6f3e;
+    --gold-bg:rgba(200,169,110,0.08); --gray-900:#111; --gray-800:#1a1a1a;
+    --gray-700:#242424; --gray-400:#888; --gray-200:#ccc;
+    --border:rgba(255,255,255,0.07); --green:#4caf50; --red:#e63946;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  .sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
+  html, body { max-width:100%; overflow-x:hidden; }
+  body { background:var(--black); color:var(--white); font-family:'Inter',sans-serif; min-height:100vh; }
+
+  nav {
+    background:rgba(10,10,10,0.97); backdrop-filter:blur(20px);
+    border-bottom:1px solid rgba(200,169,110,0.15);
+    padding:18px 60px; display:flex; align-items:center; justify-content:space-between;
+    position:sticky; top:0; z-index:100;
+  }
+  .nav-logo { font-family:'Bebas Neue',sans-serif; font-size:26px; letter-spacing:5px; color:var(--white); text-decoration:none; }
+  .nav-logo span { color:var(--gold); }
+
+  /* STEPS */
+  .steps-bar {
+    background:var(--gray-900); padding:20px 60px;
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center; gap:0;
+  }
+  .step-item {
+    display:flex; align-items:center; gap:10px;
+    font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase;
+    color:var(--gray-400); padding:0 20px;
+  }
+  .step-item.active { color:var(--gold); }
+  .step-item.done { color:var(--green); }
+  .step-num {
+    width:28px; height:28px; border-radius:50%;
+    border:2px solid currentColor; display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; flex-shrink:0;
+  }
+  .step-item.done .step-num { background:var(--green); border-color:var(--green); color:var(--black); }
+  .step-item.active .step-num { background:var(--gold); border-color:var(--gold); color:var(--black); }
+  .step-sep { width:60px; height:1px; background:var(--border); }
+
+  /* LAYOUT */
+  .checkout-layout {
+    max-width:1100px; margin:0 auto; padding:48px 60px 80px;
+    display:grid; grid-template-columns:1fr 380px; gap:40px; align-items:start;
+    width:100%; min-width:0;
+  }
+
+  /* FORM */
+  .form-card {
+    background:var(--gray-900); border:1px solid var(--border);
+    border-radius:4px; padding:32px; margin-bottom:20px;
+    min-width:0; max-width:100%;
+  }
+  .form-card-title {
+    font-family:'Bebas Neue',sans-serif; font-size:28px;
+    margin-bottom:24px; padding-bottom:16px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:12px;
+  }
+  .form-card-icon { font-size:22px; }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .form-group { display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .form-group.full { grid-column:1/-1; }
+  label { font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--gray-400); }
+  input, select {
+    background:var(--gray-800); border:1px solid var(--border);
+    color:var(--white); padding:12px 14px; border-radius:3px;
+    font-size:14px; outline:none; transition:border-color 0.2s;
+    font-family:'Inter',sans-serif; width:100%;
+  }
+  input:focus, select:focus { border-color:var(--gold); }
+  input::placeholder { color:var(--gray-400); }
+  select option { background:var(--gray-800); }
+  .form-hint { font-size:11px; color:var(--gray-400); margin-top:2px; }
+  .input-row { display:flex; gap:10px; }
+  .input-row input:first-child { flex:0 0 120px; }
+
+  /* FRETE */
+  .frete-calc { display:flex; gap:10px; align-items:flex-end; }
+  .frete-calc input { flex:1; }
+  .btn-calcular {
+    background:var(--gray-700); border:1px solid var(--border); color:var(--white);
+    padding:12px 18px; border-radius:3px; font-size:13px; font-weight:600;
+    cursor:pointer; white-space:nowrap; transition:all 0.2s; font-family:'Inter',sans-serif;
+  }
+  .btn-calcular:hover { border-color:var(--gold); color:var(--gold); }
+  .frete-options { margin-top:14px; display:none; flex-direction:column; gap:8px; }
+  .frete-options.show { display:flex; }
+  .frete-option {
+    display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center;
+    padding:12px 16px; border:1px solid var(--border); border-radius:3px;
+    cursor:pointer; transition:all 0.2s; background:var(--gray-800);
+    min-width:0;
+  }
+  .frete-option:hover, .frete-option.selected { border-color:var(--gold); background:var(--gold-bg); }
+  .frete-option input[type=radio] { accent-color:var(--gold); flex-shrink:0; margin:0; }
+  .frete-option-label { font-size:13px; font-weight:600; display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:10px; min-width:0; }
+  .frete-option-label > div { min-width:0; }
+  .frete-option-label > div > div:first-child { line-height:1.25; overflow-wrap:anywhere; }
+  .frete-option-price { font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--gold); white-space:nowrap; justify-self:end; text-align:right; }
+  .frete-option-days { font-size:11px; color:var(--gray-400); }
+  .frete-loading { font-size:13px; color:var(--gray-400); padding:12px 0; display:none; }
+
+  /* PAYMENT */
+  .payment-methods { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .pay-method {
+    border:1.5px solid var(--border); border-radius:3px; padding:16px 12px;
+    text-align:center; cursor:pointer; transition:all 0.2s; background:var(--gray-800);
+  }
+  .pay-method:hover, .pay-method.selected { border-color:var(--gold); background:var(--gold-bg); }
+  .pay-method { font:inherit; min-width:0; }
+  .pay-method > span { display:block; }
+  .pay-method:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+  .pay-method-icon { font-size:28px; margin-bottom:6px; }
+  .pay-method-label { font-size:11px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--gray-200); }
+  .pay-method-sub { font-size:10px; color:var(--green); font-weight:700; margin-top:4px; }
+  .pay-method.selected .pay-method-label { color:var(--gold); }
+
+  /* ORDER SUMMARY */
+  .order-summary {
+    background:var(--gray-900); border:1px solid var(--border);
+    border-radius:4px; padding:28px; position:sticky; top:90px;
+    min-width:0; max-width:100%;
+  }
+  .os-title {
+    font-family:'Bebas Neue',sans-serif; font-size:26px;
+    margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid var(--border);
+  }
+  .os-items { margin-bottom:20px; display:flex; flex-direction:column; gap:12px; }
+  .os-item { display:flex; gap:12px; align-items:center; }
+  .os-item-img {
+    width:50px; height:62px; background:var(--gray-800); border-radius:2px;
+    overflow:hidden; border:1px solid var(--border); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+  }
+  .os-item-img img { width:100%; height:100%; object-fit:cover; }
+  .os-item-info { flex:1; min-width:0; }
+  .os-item-name { font-size:13px; font-weight:600; line-height:1.3; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .os-item-meta { font-size:11px; color:var(--gray-400); }
+  .os-item-price { font-family:'Bebas Neue',sans-serif; font-size:18px; color:var(--gold); white-space:nowrap; }
+  .os-divider { border:none; border-top:1px solid var(--border); margin:12px 0; }
+  .os-row { display:flex; justify-content:space-between; font-size:13px; padding:4px 0; gap:12px; min-width:0; }
+  .os-row .label { color:var(--gray-400); }
+  .os-row.discount { color:var(--green); font-weight:700; }
+  .os-row.discount .label { color:var(--green); }
+  .os-total { display:flex; justify-content:space-between; margin-top:12px; padding-top:12px; border-top:1px solid rgba(200,169,110,0.3); gap:12px; min-width:0; }
+  .os-total .label { font-size:13px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--gold); }
+  .os-total .val { font-family:'Bebas Neue',sans-serif; font-size:32px; color:var(--gold); }
+
+  /* SECURITY BADGES */
+  .security-badges { display:flex; flex-direction:column; gap:8px; margin-top:16px; }
+  .sec-badge { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--gray-400); }
+  .sec-badge-icon { font-size:14px; }
+
+  /* BTN FINALIZAR */
+  .btn-finalizar {
+    width:100%; padding:18px; background:var(--gold); border:none;
+    color:var(--black); font-size:15px; font-weight:700; letter-spacing:2px;
+    text-transform:uppercase; cursor:pointer; border-radius:2px;
+    transition:all 0.3s; margin-top:20px; font-family:'Inter',sans-serif;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+  }
+  .btn-finalizar:hover { background:var(--gold-d); color:var(--white); }
+  .btn-finalizar:disabled { opacity:0.5; cursor:not-allowed; }
+  .btn-finalizar .spinner {
+    width:18px; height:18px; border:2px solid rgba(0,0,0,0.3);
+    border-top-color:currentColor; border-radius:50%;
+    animation:spin 0.7s linear infinite; display:none;
+  }
+  .btn-finalizar.loading .spinner { display:block; }
+  .btn-finalizar.loading .btn-text { display:none; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  /* ALERT */
+  .alert { padding:14px 16px; border-radius:3px; font-size:13px; margin-bottom:16px; display:flex; gap:10px; align-items:flex-start; line-height:1.5; }
+  .alert-error { background:rgba(230,57,70,0.1); border:1px solid rgba(230,57,70,0.3); color:#ef9a9a; }
+  .alert-info { background:var(--gold-bg); border:1px solid rgba(200,169,110,0.2); color:var(--gold); }
+  .store-hours-alert { margin-top:16px; }
+  .store-hours-alert strong { color:var(--white); }
+
+  footer { background:var(--gray-900); border-top:1px solid var(--border); padding:32px 60px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  .footer-logo { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:4px; }
+  .footer-logo span { color:var(--gold); }
+  .footer-copy { font-size:12px; color:var(--gray-400); }
+
+  @media(max-width:900px){
+    html, body { width:100%; max-width:100%; overflow-x:hidden; }
+    nav, .steps-bar, .checkout-layout, footer { width:100%; max-width:100vw; }
+    nav { padding:14px 20px; }
+    .steps-bar { padding:14px 20px; gap:4px; overflow:hidden; }
+    .step-item span:not(.step-num) { display:none; }
+    .checkout-layout { grid-template-columns:minmax(0,1fr); padding:24px 16px 60px; margin:0; overflow:hidden; }
+    .checkout-layout > div, .form-card, .order-summary, .form-grid, .form-group, .os-items { width:100%; max-width:100%; min-width:0; }
+    .form-card, .order-summary { max-width:calc(100vw - 32px); }
+    .form-card, .order-summary { overflow:hidden; }
+    .order-summary { position:static; }
+    .form-grid { grid-template-columns:minmax(0,1fr); }
+    input, select, button, .btn-calcular, .btn-finalizar { max-width:100%; }
+    .payment-methods { grid-template-columns:1fr 1fr 1fr; }
+    footer { padding:24px 20px; }
+  }
+
+  @media(max-width:560px){
+    nav { padding:14px 18px; gap:12px; }
+    .nav-logo { font-size:24px; letter-spacing:4px; flex-shrink:0; }
+    .steps-bar { padding:12px 18px; }
+    .step-item { padding:0 8px; }
+    .step-sep { width:28px; }
+    .checkout-layout { padding:22px 14px 52px; gap:24px; }
+    .checkout-layout, .form-card, .order-summary, .form-grid, .os-items { width:100%; max-width:100%; min-width:0; }
+    .form-card, .order-summary { max-width:calc(100vw - 28px); }
+    .form-card, .order-summary { padding:22px; overflow:hidden; }
+    .form-card-title { font-size:24px; line-height:1.1; align-items:flex-start; }
+    input, select, .btn-calcular { min-height:44px; font-size:16px; }
+    .frete-calc { flex-direction:column; align-items:stretch; }
+    .payment-methods { grid-template-columns:1fr; }
+    .pay-method { min-height:68px; display:flex; align-items:center; justify-content:center; gap:12px; }
+    .pay-method-icon { margin-bottom:0; }
+    .frete-option { grid-template-columns:auto minmax(0,1fr); gap:8px 12px; align-items:flex-start; }
+    .frete-option-label { align-items:flex-start; overflow-wrap:anywhere; }
+    .frete-option-price { grid-column:2; justify-self:start; flex-shrink:0; }
+    .os-row, .os-total { align-items:flex-start; }
+    .os-total .val { font-size:28px; text-align:right; white-space:nowrap; }
+    .btn-finalizar { min-height:50px; }
+    .footer-copy { line-height:1.6; }
+  }
+  .nav-return { display:inline-flex; align-items:center; min-height:44px; padding:8px 12px; border:1px solid var(--gold); border-radius:3px; color:var(--gold); text-decoration:none; font-size:13px; }
+  .nav-return:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+</style>
+<script src="rstreet-shipping.js"></script>
+</head>
+<body>
+
+<nav>
+  <a class='nav-logo' href='index.html'>R<span>.</span>Street</a>
+  <a href="carrinho.html" class="nav-return">← Voltar ao carrinho</a>
+</nav>
+
+<!-- STEPS -->
+<div class="steps-bar">
+  <div class="step-item done">
+    <div class="step-num">✓</div>
+    <span>Carrinho</span>
+  </div>
+  <div class="step-sep"></div>
+  <div class="step-item active">
+    <div class="step-num">2</div>
+    <span>Dados & Entrega</span>
+  </div>
+  <div class="step-sep"></div>
+  <div class="step-item">
+    <div class="step-num">3</div>
+    <span>Pagamento</span>
+  </div>
+  <div class="step-sep"></div>
+  <div class="step-item">
+    <div class="step-num">4</div>
+    <span>Confirmação</span>
+  </div>
+</div>
+
+<h1 class="sr-only">Finalizar compra na R Street</h1>
+<div class="checkout-layout">
+  <!-- FORM -->
+  <div>
+    <div id="alertArea"></div>
+
+    <!-- DADOS PESSOAIS -->
+    <div class="form-card">
+      <div class="form-card-title"><span class="form-card-icon">👤</span> Dados Pessoais</div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Nome Completo *</label>
+          <input type="text" id="f-nome" placeholder="Seu nome completo" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label>E-mail *</label>
+          <input type="email" id="f-email" placeholder="seu@email.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label>Telefone / WhatsApp *</label>
+          <input type="tel" id="f-telefone" placeholder="(19) 99999-9999" oninput="maskPhone(this)" autocomplete="tel">
+        </div>
+        <div class="form-group">
+          <label>CPF <span style="color:var(--gray-400);font-weight:400">(opcional)</span></label>
+          <input type="text" id="f-cpf" placeholder="000.000.000-00" oninput="maskCPF(this)">
+        </div>
+      </div>
+    </div>
+
+    <!-- ENDEREÇO -->
+    <div class="form-card">
+      <div class="form-card-title"><span class="form-card-icon">📍</span> Endereço de Entrega</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="f-cep">CEP *</label>
+          <div class="frete-calc">
+            <input type="text" id="f-cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" oninput="maskCEP(this)" maxlength="9">
+            <button class="btn-calcular" onclick="buscarCEP()">Buscar</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Estado</label>
+          <input type="text" id="f-estado" placeholder="SP" maxlength="2" style="text-transform:uppercase">
+        </div>
+        <div class="form-group full">
+          <label>Rua / Logradouro *</label>
+          <input type="text" id="f-rua" placeholder="Nome da rua">
+        </div>
+        <div class="form-group">
+          <label>Número *</label>
+          <input type="text" id="f-numero" placeholder="123">
+        </div>
+        <div class="form-group">
+          <label>Complemento</label>
+          <input type="text" id="f-complemento" placeholder="Apto, bloco...">
+        </div>
+        <div class="form-group">
+          <label>Bairro *</label>
+          <input type="text" id="f-bairro" placeholder="Seu bairro">
+        </div>
+        <div class="form-group">
+          <label>Cidade *</label>
+          <input type="text" id="f-cidade" placeholder="Sua cidade">
+        </div>
+      </div>
+
+      <!-- OPÇÕES DE FRETE -->
+      <div style="margin-top:20px">
+        <label>Opção de Entrega</label>
+        <div class="frete-loading" id="freteLoading" role="status">Consultando frete…</div>
+        <div class="frete-options" id="freteOptions"></div>
+      </div>
+    </div>
+
+    <!-- PAGAMENTO -->
+    <div class="form-card">
+      <div class="form-card-title"><span class="form-card-icon">💳</span> Forma de Pagamento</div>
+      <div class="alert alert-info">
+        <span>🔒</span>
+        <span>Você será redirecionado para o ambiente seguro do <strong>Mercado Pago</strong> para finalizar o pagamento.</span>
+      </div>
+      <div class="alert alert-info store-hours-alert" id="storeHoursAlert">
+        <span>Horário</span>
+        <span>Horário de atendimento: segunda a sexta das 9h às 18h e sábado das 9h às 13h. Domingo fechado.</span>
+      </div>
+      <div class="payment-methods" role="group" aria-label="Forma de pagamento">
+        <button type="button" class="pay-method selected" aria-pressed="true" onclick="selectPayment(this, 'credit_card')">
+          <span class="pay-method-icon" aria-hidden="true">💳</span>
+          <span class="pay-method-label">Cartão de Crédito</span>
+        </button>
+        <button type="button" class="pay-method" aria-pressed="false" onclick="selectPayment(this, 'debit_card')">
+          <span class="pay-method-icon" aria-hidden="true">🏦</span>
+          <span class="pay-method-label">Débito</span>
+        </button>
+        <button type="button" class="pay-method" aria-pressed="false" onclick="selectPayment(this, 'pix')">
+          <span class="pay-method-icon" aria-hidden="true">⚡</span>
+          <span class="pay-method-label">PIX</span>
+          <span class="pay-method-sub">at&eacute; 5% off</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER SUMMARY -->
+  <div>
+    <div class="order-summary">
+      <div class="os-title">Seu Pedido</div>
+      <div class="os-items" id="osSummaryItems"></div>
+      <hr class="os-divider">
+      <div class="os-row"><span class="label">Subtotal</span><span id="osSubtotal">R$ 0,00</span></div>
+      <div class="os-row"><span class="label">Frete</span><span id="osFrete">—</span></div>
+      <div class="os-row discount" id="osPixDiscountRow" style="display:none"><span class="label">At&eacute; 5% off no Pix</span><span id="osPixDiscount">- R$ 0,00</span></div>
+      <div class="os-total">
+        <span class="label">Total</span>
+        <span class="val" id="osTotal">R$ 0,00</span>
+      </div>
+
+      <button class="btn-finalizar" id="btnFinalizar" onclick="finalizarCompra()">
+        <div class="spinner"></div>
+        <span class="btn-text">🔒 Finalizar Compra</span>
+      </button>
+
+      <p id="checkoutProgress" role="status" aria-live="polite" hidden style="font-size:13px;line-height:1.5;color:var(--gray-400);margin:12px 0 0"></p>
+
+      <div class="security-badges">
+        <div class="sec-badge"><span class="sec-badge-icon">🔒</span> Pagamento 100% seguro via Mercado Pago</div>
+        <div class="sec-badge"><span class="sec-badge-icon">🛡</span> Seus dados estão protegidos</div>
+        <div class="sec-badge"><span class="sec-badge-icon">↩️</span> Política de troca em 7 dias</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">R<span>.</span>Street</div>
+  <div class="footer-copy">© 2024 R Street Moda Masculina · São José do Rio Pardo - SP</div>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════
+// URL DO BACKEND — troque pelo seu Render.com
+// ═══════════════════════════════════════════
+const BACKEND_URL = 'https://preview.invalid';
+const SUPABASE_URL = 'https://preview.invalid';
+const SUPABASE_KEY = 'PREVIEW_NO_DATABASE_KEY';
+const PIX_DISCOUNT_RATE = 0.05;
+
+// ─── ESTADO ─────────────────────────────────
+let freteVal = 0;
+let freteLabel = '';
+let paymentMethod = 'credit_card';
+let checkoutTracked = false;
+let checkoutNeedsCartRefresh = false;
+let cepLookupController = null;
+
+const STORE_HOURS_TEXT = 'segunda a sexta das 9h às 18h, sábado das 9h às 13h. Domingo fechado.';
+
+function getStoreOpenStatus(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Sao_Paulo',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  const day = dayMap[values.weekday];
+  const minutes = Number(values.hour) * 60 + Number(values.minute);
+  const ranges = {
+    1: [9 * 60, 18 * 60],
+    2: [9 * 60, 18 * 60],
+    3: [9 * 60, 18 * 60],
+    4: [9 * 60, 18 * 60],
+    5: [9 * 60, 18 * 60],
+    6: [9 * 60, 13 * 60],
+  };
+  const range = ranges[day];
+  return { isOpen: Boolean(range && minutes >= range[0] && minutes < range[1]) };
+}
+
+function updateStoreHoursAlert() {
+  const alert = document.getElementById('storeHoursAlert');
+  if (!alert) return;
+  const status = getStoreOpenStatus();
+  alert.innerHTML = status.isOpen
+    ? `<span>Aberto</span><span><strong>Estamos abertos agora.</strong> Pedidos pagos entram na separação durante o horário de atendimento. Atendimento: ${STORE_HOURS_TEXT}</span>`
+    : `<span>Fechado</span><span><strong>Estamos fechados agora.</strong> A compra pode ser feita normalmente; se o pagamento for aprovado, vamos separar e embalar no próximo horário de funcionamento. Atendimento: ${STORE_HOURS_TEXT}</span>`;
+}
+
+
+// ─── CART ───────────────────────────────────
+function getCart() {
+  try {
+    const cart = JSON.parse(localStorage.getItem('rstreet_cart') || '[]');
+    return Array.isArray(cart) ? cart.filter(item => item && typeof item === 'object' &&
+      Number.isSafeInteger(Number(item.id)) && Number(item.id) > 0 &&
+      Number.isSafeInteger(Number(item.qty)) && Number(item.qty) > 0)
+      .map(item => ({ ...item, id: Number(item.id), qty: Number(item.qty) })) : [];
+  } catch { return []; }
+}
+function saveCart(cart) { localStorage.setItem('rstreet_cart', JSON.stringify(cart)); }
+function fmt(v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ','); }
+
+function createCheckoutToken() {
+  if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, char => {
+    const random = Math.floor(Math.random() * 16);
+    const value = char === 'x' ? random : (random & 0x3) | 0x8;
+    return value.toString(16);
+  });
+}
+
+function checkoutCartSignature(cart) {
+  return JSON.stringify(cart.map(item => ({
+    id: Number(item.id),
+    variante: Number(item.produto_variante_id) || null,
+    quantidade: Number(item.qty) || 1,
+    preco: Number(item.preco),
+    linha: item.checkoutLineId || null,
+  })).sort((a, b) => a.id - b.id || Number(a.variante || 0) - Number(b.variante || 0)));
+}
+
+function currentCheckoutAttempt(cart) {
+  try {
+    const current = JSON.parse(sessionStorage.getItem('rstreet_checkout_attempt') || 'null');
+    if (current?.signature === checkoutCartSignature(cart) && /^[0-9a-f-]{36}$/i.test(current.token || '')) return current;
+  } catch {}
+  const shared = window.RStreetCheckoutState?.attemptFor(cart);
+  if (shared) return { signature: checkoutCartSignature(cart), token: shared.token, submitted: true };
+  return null;
+}
+
+function getCheckoutAttemptToken(cart) {
+  const current = currentCheckoutAttempt(cart);
+  if (current) return current.token;
+  const token = createCheckoutToken();
+  sessionStorage.setItem('rstreet_checkout_attempt', JSON.stringify({ signature: checkoutCartSignature(cart), token }));
+  return token;
+}
+
+function wasCheckoutAttemptSubmitted(cart) {
+  return currentCheckoutAttempt(cart)?.submitted === true;
+}
+
+function markCheckoutAttemptSubmitted(cart) {
+  const current = currentCheckoutAttempt(cart);
+  if (current) {
+    window.RStreetCheckoutState?.remember(current.token, cart);
+    sessionStorage.setItem('rstreet_checkout_attempt', JSON.stringify({ ...current, signature: checkoutCartSignature(cart), submitted: true }));
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+function escapeAttr(value) {
+  return escapeHtml(value).replace(/\\/g, '\\\\');
+}
+
+function jsStringAttr(value) {
+  return escapeHtml(JSON.stringify(String(value ?? '')));
+}
+
+function safeMercadoPagoUrl(value) {
+  try {
+    const url = new URL(String(value || ''));
+    const host = url.hostname.toLowerCase();
+    const isMercadoPago = host === 'mercadopago.com' || host.endsWith('.mercadopago.com') ||
+      host === 'mercadopago.com.br' || host.endsWith('.mercadopago.com.br');
+    return url.protocol === 'https:' && !url.username && !url.password && !url.port && isMercadoPago ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function getPixDiscount(subtotal) {
+  const totalComDesconto = getCart().reduce((sum, item) => sum
+    + Math.round(Number(item.preco) * (1 - PIX_DISCOUNT_RATE) * 100) * Number(item.qty), 0) / 100;
+  return Math.max(0, Math.round((subtotal - totalComDesconto) * 100) / 100);
+}
+
+async function validarCarrinhoAtual() {
+  const cart = getCart();
+  const snapshot = JSON.stringify(cart);
+  if (!cart.length) return { ok: false, message: 'Carrinho vazio.' };
+
+  let products;
+  let variants;
+  try {
+    const [prodRes, varRes] = await Promise.all([
+      (globalThis.RStreetCatalogData?.fetchAll || fetch)(`${SUPABASE_URL}/rest/v1/produtos?select=id,estoque,ativo,preco`, {
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }, signal: AbortSignal.timeout(12000)
+      }),
+      (globalThis.RStreetCatalogData?.fetchAll || fetch)(`${SUPABASE_URL}/rest/v1/produto_variantes?select=id,produto_id,estoque,ativo,preco,imagem_url,imagens`, {
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }, signal: AbortSignal.timeout(12000)
+      })
+    ]);
+    if (!prodRes.ok || !varRes.ok) throw new Error('Falha ao consultar estoque.');
+    [products, variants] = await Promise.all([prodRes.json(), varRes.json()]);
+    if (!Array.isArray(products) || !Array.isArray(variants)) throw new Error('Resposta de estoque inválida.');
+  } catch {
+    return {
+      ok: false,
+      message: 'Não foi possível confirmar o estoque agora. Aguarde um instante e tente novamente.'
+    };
+  }
+
+  if (JSON.stringify(getCart()) !== snapshot) {
+    renderSummary();
+    return { ok: false, message: 'Seu carrinho mudou em outra aba. Confira os itens e tente novamente.' };
+  }
+  const messages = [];
+  let changed = false;
+
+  const consolidados = new Map();
+  cart.forEach(item => {
+    const key = `${Number(item.id)}:${Number(item.produto_variante_id) || 0}`;
+    const existente = consolidados.get(key);
+    if (existente) {
+      existente.qty += Math.max(1, Number(item.qty) || 1);
+      changed = true;
+    } else {
+      consolidados.set(key, { ...item, qty: Math.max(1, Number(item.qty) || 1) });
+    }
+  });
+
+  const next = [...consolidados.values()].map(item => {
+    const held = window.RStreetCheckoutState?.preserve(item);
+    if (held) return held;
+    const original = JSON.stringify(item);
+    const product = products.find(p => Number(p.id) === Number(item.id));
+    if (!product || product.ativo === false) {
+      changed = true;
+      messages.push(`${item.nome} não está mais disponível e foi removido do carrinho.`);
+      return null;
+    }
+
+    let estoque = Math.max(0, Number(product.estoque) || 0);
+    item = { ...item, preco: Number(product.preco) };
+    const productHasVariants = variants.some(v => Number(v.produto_id) === Number(item.id) && v.ativo !== false);
+    if (productHasVariants && !item.produto_variante_id) {
+      changed = true;
+      messages.push(`${item.nome} precisa de cor e tamanho. Escolha novamente no produto.`);
+      return null;
+    }
+    if (item.produto_variante_id) {
+      const variant = variants.find(v => Number(v.id) === Number(item.produto_variante_id));
+      if (!variant || Number(variant.produto_id) !== Number(item.id) || variant.ativo === false || Number(variant.estoque) <= 0) {
+        changed = true;
+        messages.push(`${item.nome}${item.cor ? ' - '+item.cor : ''}${item.tamanho ? ' / '+item.tamanho : ''} esgotou ou não está mais disponível e foi removido do carrinho.`);
+        return null;
+      }
+      estoque = Math.max(0, Number(variant.estoque) || 0);
+      if (variant.preco !== null && variant.preco !== undefined) item = { ...item, preco: Number(variant.preco) };
+      const variantImages = Array.isArray(variant.imagens) && variant.imagens.length ? variant.imagens : variant.imagem_url ? [variant.imagem_url] : [];
+      if (variantImages[0]) item = { ...item, imagem: variantImages[0] };
+    }
+
+    if (estoque <= 0) {
+      changed = true;
+      messages.push(`${item.nome} esgotou e foi removido do carrinho.`);
+      return null;
+    }
+
+    const qty = Math.min(Number(item.qty) || 1, estoque);
+    if (qty !== item.qty || item.estoque !== estoque) {
+      changed = true;
+      if (qty !== item.qty) messages.push(`A quantidade de ${item.nome} foi ajustada para ${qty}.`);
+    }
+    if (original !== JSON.stringify(item)) {
+      changed = true;
+      messages.push('Os dados ou o preço de um produto foram atualizados.');
+    }
+    return { ...item, qty, estoque };
+  }).filter(Boolean);
+
+  if (changed || next.length !== cart.length) {
+    saveCart(next);
+    renderSummary();
+    return {
+      ok: false,
+      message: (messages[0] || 'Seu carrinho foi atualizado conforme o estoque atual.') + ' Revise o carrinho antes de finalizar.'
+    };
+  }
+
+  return { ok: true };
+}
+
+// ─── RENDER SUMMARY ─────────────────────────
+function renderSummary() {
+  const cart = getCart();
+  if (cart.length === 0) { window.location.href = 'carrinho.html'; return; }
+
+  document.getElementById('osSummaryItems').innerHTML = cart.map(item => `
+    <div class="os-item">
+      <div class="os-item-img">
+        ${item.imagem ? `<img src="${escapeAttr(item.imagem)}" alt="${escapeAttr(item.nome || 'Produto')}">` : '👕'}
+      </div>
+      <div class="os-item-info">
+        <div class="os-item-name">${escapeHtml(item.nome || 'Produto')}</div>
+        ${item.cor ? `<div class="os-item-meta">Cor: ${escapeHtml(item.cor)}</div>` : ''}
+        <div class="os-item-meta">${escapeHtml(item.marca || 'R Street')} · Qtd: ${Math.max(1, Number(item.qty) || 1)}${item.tamanho ? ' · ' + escapeHtml(item.tamanho) : ''}</div>
+      </div>
+      <div class="os-item-price">${fmt(item.preco * item.qty)}</div>
+    </div>
+  `).join('');
+
+  updateTotals();
+  trackBeginCheckout(cart);
+}
+
+function trackBeginCheckout(cart) {
+  if (checkoutTracked || !window.RStreetTrack) return;
+  checkoutTracked = true;
+  const subtotal = cart.reduce((sum, item) => sum + (Number(item.preco) || 0) * (Number(item.qty) || 1), 0);
+  window.RStreetTrack.beginCheckout(cart, subtotal);
+}
+
+function updateTotals() {
+  const cart = getCart();
+  const subtotal = cart.reduce((s,i) => s + i.preco * i.qty, 0);
+  const pixDiscount = paymentMethod === 'pix' ? getPixDiscount(subtotal) : 0;
+  const total = subtotal - pixDiscount + freteVal;
+  document.getElementById('osSubtotal').textContent = fmt(subtotal);
+  document.getElementById('osFrete').textContent = freteLabel ? (freteVal > 0 ? fmt(freteVal) : 'Grátis') : '—';
+  const discountRow = document.getElementById('osPixDiscountRow');
+  if (discountRow) discountRow.style.display = pixDiscount > 0 ? 'flex' : 'none';
+  document.getElementById('osPixDiscount').textContent = '- ' + fmt(pixDiscount);
+  document.getElementById('osTotal').textContent = fmt(total);
+}
+
+// ─── FRETE ──────────────────────────────────
+function selectFrete(el, valor, label) {
+  document.querySelectorAll('.frete-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  freteVal = valor;
+  freteLabel = label;
+  updateTotals();
+}
+
+function resetFrete() {
+  cepLookupController?.abort();
+  cepLookupController = null;
+  document.getElementById('freteLoading').style.display = 'none';
+  freteVal = 0;
+  freteLabel = '';
+  document.getElementById('freteOptions').classList.remove('show');
+  document.getElementById('freteOptions').innerHTML = '';
+  updateTotals();
+}
+
+function calcularFretesPorEndereco(cidade, estado) {
+  return RStreetShipping.options(cidade, estado);
+}
+
+function renderFreteOptions(opcoes) {
+  document.getElementById('freteOptions').innerHTML = opcoes.map(op => {
+    const valor = Math.max(0, Number(op.valor) || 0);
+    return `
+    <label class="frete-option" onclick="selectFrete(this, ${valor.toFixed(2)}, ${jsStringAttr(op.nome)})">
+      <input type="radio" name="frete" value="${valor.toFixed(2)}">
+      <div class="frete-option-label">
+        <span>${escapeHtml(op.icon || '')}</span>
+        <div>
+          <div>${escapeHtml(op.nome || 'Entrega')}</div>
+          <div class="frete-option-days">${escapeHtml(op.prazo || '')}</div>
+        </div>
+      </div>
+      <div class="frete-option-price"${valor === 0 ? ' style="color:var(--green)"' : ''}>${valor === 0 ? 'Grátis' : fmt(valor)}</div>
+    </label>
+  `}).join('');
+}
+
+async function buscarCEP() {
+  const cep = document.getElementById('f-cep').value.replace(/\D/g,'');
+  if (cep.length !== 8) return showAlert('Digite um CEP válido.', 'error');
+  resetFrete();
+  clearAlert();
+  const controller = new AbortController();
+  cepLookupController = controller;
+  document.getElementById('freteLoading').style.display = 'block';
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const res = await fetch(`https://preview.invalid/ws/${cep}/json/`, { signal: controller.signal });
+    if (!res.ok) throw new Error('CEP indisponível');
+    const d = await res.json();
+    if (cepLookupController !== controller || document.getElementById('f-cep').value.replace(/\D/g,'') !== cep) return;
+    if (d.erro || !d.localidade || !d.uf) return showAlert('CEP não encontrado.', 'error');
+    document.getElementById('f-rua').value = d.logradouro || '';
+    document.getElementById('f-bairro').value = d.bairro || '';
+    document.getElementById('f-cidade').value = d.localidade || '';
+    document.getElementById('f-estado').value = d.uf || '';
+    if (document.activeElement?.classList.contains('btn-calcular')) document.getElementById('f-numero').focus();
+    renderFreteOptions(calcularFretesPorEndereco(d.localidade, d.uf));
+    document.getElementById('freteOptions').classList.add('show');
+  } catch {
+    if (cepLookupController !== controller || document.getElementById('f-cep').value.replace(/\D/g,'') !== cep) return;
+    showAlert('Erro ao buscar CEP. Preencha o endereço manualmente.', 'error');
+    atualizarFreteManual();
+  } finally {
+    clearTimeout(timeout);
+    if (cepLookupController === controller) {
+      cepLookupController = null;
+      document.getElementById('freteLoading').style.display = 'none';
+    }
+  }
+}
+
+function atualizarFreteManual() {
+  resetFrete();
+  const cidade = document.getElementById('f-cidade').value.trim();
+  const estado = document.getElementById('f-estado').value.trim().toUpperCase();
+  if (!cidade || !/^[A-Z]{2}$/.test(estado)) return;
+  renderFreteOptions(calcularFretesPorEndereco(cidade, estado));
+  document.getElementById('freteOptions').classList.add('show');
+}
+
+// ─── PAYMENT ────────────────────────────────
+function selectPayment(el, method) {
+  document.querySelectorAll('.pay-method').forEach(m => { m.classList.remove('selected'); m.setAttribute('aria-pressed', 'false'); });
+  el.setAttribute('aria-pressed', 'true');
+  el.classList.add('selected');
+  paymentMethod = method;
+  updateTotals();
+}
+
+// ─── MASKS ──────────────────────────────────
+function maskPhone(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,11);
+  if (v.length > 6) v = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
+  else if (v.length > 2) v = `(${v.slice(0,2)}) ${v.slice(2)}`;
+  el.value = v;
+}
+function maskCPF(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,11);
+  if (v.length > 9) v = `${v.slice(0,3)}.${v.slice(3,6)}.${v.slice(6,9)}-${v.slice(9)}`;
+  else if (v.length > 6) v = `${v.slice(0,3)}.${v.slice(3,6)}.${v.slice(6)}`;
+  else if (v.length > 3) v = `${v.slice(0,3)}.${v.slice(3)}`;
+  el.value = v;
+}
+function maskCEP(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,8);
+  if (v.length > 5) v = `${v.slice(0,5)}-${v.slice(5)}`;
+  el.value = v;
+  resetFrete();
+  for (const id of ['f-cidade','f-estado','f-bairro','f-rua']) document.getElementById(id).value = '';
+  if (v.length === 9) void buscarCEP();
+}
+
+// ─── VALIDAÇÃO ──────────────────────────────
+function validate() {
+  const fields = [
+    { id:'f-nome', label:'Nome completo' },
+    { id:'f-email', label:'E-mail' },
+    { id:'f-telefone', label:'Telefone' },
+    { id:'f-cep', label:'CEP' },
+    { id:'f-rua', label:'Endereço' },
+    { id:'f-numero', label:'Número' },
+    { id:'f-bairro', label:'Bairro' },
+    { id:'f-cidade', label:'Cidade' },
+  ];
+  for (const f of fields) {
+    if (!document.getElementById(f.id).value.trim()) {
+      showAlert(`Por favor, preencha o campo: ${f.label}`, 'error');
+      document.getElementById(f.id).focus();
+      return false;
+    }
+  }
+  if (!freteLabel) {
+    const freteAberto = document.getElementById('freteOptions').classList.contains('show');
+    showAlert(freteAberto ? 'Selecione uma forma de entrega.' : 'Coloque seu CEP e clique em buscar.', 'error');
+    return false;
+  }
+  return true;
+}
+
+// ─── FINALIZAR ──────────────────────────────
+function setCheckoutProgress(message = '') {
+  const target = document.getElementById('checkoutProgress');
+  if (!target) return;
+  target.textContent = message;
+  target.hidden = !message;
+}
+
+async function finalizarCompra() {
+  const btn = document.getElementById('btnFinalizar');
+  if (btn.disabled || !validate()) return;
+  btn.classList.add('loading');
+  btn.disabled = true;
+  clearAlert();
+  let redirecting = false;
+  let connectionTimer;
+
+  try {
+  const cartBeforeConnection = JSON.stringify(getCart());
+  if (globalThis.RStreetBackendConnection) {
+    setCheckoutProgress('Preparando conexão segura...');
+    connectionTimer = setTimeout(() => setCheckoutProgress('A conexão está demorando um pouco. Nenhum novo pagamento foi enviado por esta tentativa.'), 8000);
+    await globalThis.RStreetBackendConnection.ready(BACKEND_URL);
+    clearTimeout(connectionTimer);
+    if (JSON.stringify(getCart()) !== cartBeforeConnection) {
+      renderSummary();
+      showAlert('Seu carrinho mudou em outra aba. Confira os itens e tente novamente.', 'info');
+      return;
+    }
+    if (!validate()) return;
+  }
+  setCheckoutProgress('Conferindo produtos e estoque...');
+  const validacaoCarrinho = wasCheckoutAttemptSubmitted(getCart())
+    ? { ok: true }
+    : await validarCarrinhoAtual();
+  if (!validacaoCarrinho.ok) {
+    showAlert(validacaoCarrinho.message, 'error');
+    return;
+  }
+
+  const cart = getCart();
+  if (!cart.length) {
+    window.location.href = 'carrinho.html';
+    return;
+  }
+
+  const subtotal = cart.reduce((s,i) => s + i.preco * i.qty, 0);
+  const total = subtotal - (paymentMethod === 'pix' ? getPixDiscount(subtotal) : 0) + freteVal;
+
+  const pedido = {
+    cliente: {
+      nome: document.getElementById('f-nome').value.trim(),
+      email: document.getElementById('f-email').value.trim(),
+      telefone: document.getElementById('f-telefone').value.trim(),
+      cpf: document.getElementById('f-cpf').value.trim(),
+    },
+    endereco: {
+      cep: document.getElementById('f-cep').value.trim(),
+      rua: document.getElementById('f-rua').value.trim(),
+      numero: document.getElementById('f-numero').value.trim(),
+      complemento: document.getElementById('f-complemento').value.trim(),
+      bairro: document.getElementById('f-bairro').value.trim(),
+      cidade: document.getElementById('f-cidade').value.trim(),
+      estado: document.getElementById('f-estado').value.trim(),
+    },
+    itens: cart.map(i => ({
+      id: i.id,
+      produto_variante_id: i.produto_variante_id || null,
+      nome: i.nome,
+      quantidade: i.qty,
+      preco_unitario: i.preco,
+      cor: i.cor || null,
+      tamanho: i.tamanho || null,
+    })),
+    frete: { valor: freteVal, tipo: freteLabel },
+    total,
+    metodo_pagamento: paymentMethod,
+    checkout_token: getCheckoutAttemptToken(cart),
+  };
+
+    markCheckoutAttemptSubmitted(cart);
+    setCheckoutProgress('Abrindo pagamento seguro...');
+    const res = await fetch(`${BACKEND_URL}/api/pagamento/criar`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(pedido),
+      signal: AbortSignal.timeout(45000),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      if (data.code === 'CHECKOUT_CHANGED' || data.code === 'CHECKOUT_PROCESSING') {
+        showAlert(data.erro, 'info');
+        const previousUrl = safeMercadoPagoUrl(data.checkout?.init_point);
+        if (previousUrl) {
+          window.RStreetCheckoutState?.remember(pedido.checkout_token, cart, data.checkout);
+          const link = document.createElement('a');
+          link.href = previousUrl;
+          link.textContent = `Retomar pedido anterior #${data.checkout.pedido_id} (${fmt(data.checkout.total)})`;
+          link.style.cssText = 'display:block;margin:12px 0;color:var(--gold);font-weight:700';
+          document.getElementById('alertArea').append(link);
+        }
+        return;
+      }
+      if (['CHECKOUT_CLOSED', 'CHECKOUT_EXPIRED', 'CHECKOUT_REVALIDATE'].includes(data.code)) {
+        sessionStorage.removeItem('rstreet_checkout_attempt');
+        window.RStreetCheckoutState?.release(pedido.checkout_token);
+      }
+      throw new Error(data.erro || 'Erro ao criar pagamento');
+    }
+    window.RStreetCheckoutState?.remember(pedido.checkout_token, cart, data);
+    // Só o resumo da compra é necessário no retorno do pagamento.
+    const { itens, frete, total: totalPedido, metodo_pagamento, checkout_token } = pedido;
+    sessionStorage.setItem('rstreet_pedido', JSON.stringify({ pedido_id:data.pedido_id, itens, frete, total:totalPedido, metodo_pagamento, checkout_token }));
+    // Redireciona somente para o checkout oficial do Mercado Pago.
+    const paymentUrl = safeMercadoPagoUrl(data.init_point);
+    if (!paymentUrl) throw new Error('O link seguro de pagamento não foi recebido');
+    redirecting = true;
+    window.location.href = paymentUrl;
+  } catch (err) {
+    showAlert(err.code === 'BACKEND_UNAVAILABLE' ? err.message : err.name === 'TimeoutError'
+      ? 'A confirmação demorou mais que o esperado. Não crie outra compra: tente novamente aqui para consultar ou retomar esta mesma tentativa de pagamento.'
+      : 'Erro ao processar pedido: ' + err.message + '. Tente novamente ou entre em contato via WhatsApp.', 'error');
+  } finally {
+    clearTimeout(connectionTimer);
+    setCheckoutProgress();
+    btn.classList.remove('loading');
+    btn.disabled = false;
+    if (!redirecting && checkoutNeedsCartRefresh) handleCheckoutCartStorage({ key: 'rstreet_cart' }, false);
+  }
+}
+
+function handleCheckoutCartStorage(event, notify = true) {
+  if (event.key !== 'rstreet_cart' && event.key !== null) return;
+  if (document.getElementById('btnFinalizar').disabled) {
+    checkoutNeedsCartRefresh = true;
+    return;
+  }
+  checkoutNeedsCartRefresh = false;
+  renderSummary();
+  if (notify) showAlert('Seu carrinho foi atualizado em outra aba. Confira os itens e o total antes de continuar.', 'info');
+}
+
+// ─── ALERT ──────────────────────────────────
+function showAlert(msg, type) {
+  const area = document.getElementById('alertArea');
+  const alert = document.createElement('div');
+  const icon = document.createElement('span');
+  const text = document.createElement('span');
+  const safeType = type === 'error' ? 'error' : 'info';
+  alert.className = `alert alert-${safeType}`;
+  icon.textContent = safeType === 'error' ? '❌' : '💡';
+  text.textContent = String(msg || '');
+  alert.append(icon, text);
+  area.replaceChildren(alert);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function clearAlert() { document.getElementById('alertArea').innerHTML = ''; }
+
+// ─── INIT ───────────────────────────────────
+document.querySelectorAll('input[id]').forEach(input => {
+  const label = input.previousElementSibling;
+  if (label?.tagName === 'LABEL') label.htmlFor = input.id;
+});
+['f-cidade', 'f-estado'].forEach(id => document.getElementById(id).addEventListener('input', atualizarFreteManual));
+updateStoreHoursAlert();
+renderSummary();
+if (getCart().length) void globalThis.RStreetBackendConnection?.ready(BACKEND_URL).catch(() => {});
+window.addEventListener('storage', handleCheckoutCartStorage);
+</script>
+</body>
+</html>
