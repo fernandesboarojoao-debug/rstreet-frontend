@@ -73,23 +73,31 @@
       return remaining>0?{...p,...v,remaining,score}:null;
     }).filter(Boolean);
   }
-  function suggest(prefs,pin,cfg=config(),inCart=cart()){
+  function combinations(prefs,pin,cfg,inCart){
     const all=options(prefs,cfg,inCart);
-    const slot=i=>all.filter(p=>p.slot===i);
+    const fixed=Array.isArray(pin)?pin:pin?[pin]:[];
+    const known=fixed.map(id=>all.find(p=>p.id===id));
+    if(known.some(p=>!p))return [];
+    const slot=i=>all.filter(p=>p.slot===i&&known.every(k=>k.slot!==i||k.id===p.id));
     const choices=[];
     for(const top of slot(0))for(const bottom of slot(1))for(const shoe of slot(2)){
       const look=[top,bottom,shoe];
-      if(pin && !look.some(p=>p.id===pin)){
-        const extra=slot(3).find(p=>p.id===pin);
-        if(!extra) continue;
-        look.push(extra);
-      }
+      const extra=known.find(p=>p.slot===3);
+      if(extra)look.push(extra);
       if(prefs.budget && total(look)>prefs.budget)continue;
       const manual=cfg.manual.some(ids=>ids.every((id,i)=>look[i]?.id===id));
       const contrast=top.color===bottom.color?-2:1;
       const harmony=(bottom.color==='Areia'&&['Creme','Branco'].includes(shoe.color))||bottom.color===shoe.color;
       choices.push({look,score:look.reduce((n,p)=>n+p.score,0)+contrast+(harmony?2:0)+(manual?24:0)});
     }
+    return choices;
+  }
+  function cheapest(prefs,pin,cfg=config(),inCart=cart()){
+    const choices=combinations({...prefs,budget:0},pin,cfg,inCart);
+    return choices.sort((a,b)=>total(a.look)-total(b.look)||b.score-a.score)[0]?.look;
+  }
+  function suggest(prefs,pin,cfg=config(),inCart=cart(),skip=[]){
+    const choices=combinations(prefs,pin,cfg,inCart).filter(c=>!skip.includes(c.look.map(p=>p.variant).join('.')));
     const picked=[];
     while(choices.length && picked.length<3){
       const rank=c=>c.score-picked.reduce((n,l)=>n+c.look.reduce((s,p,i)=>s+(l[i].id===p.id?[7,3,5,0][i]:0),0),0);
@@ -155,5 +163,5 @@
     if(!type)throw Error('Formato inválido');
     return file.slice(0,file.size,type);
   }
-  window.Street={catalog,fixtures,options,suggest,read,write,config,active,cash,installments,pref,labels,sizes,occasions,styles,cart,total,track,buy,simulate,readPhoto};
+  window.Street={catalog,fixtures,options,suggest,cheapest,read,write,config,active,cash,installments,pref,labels,sizes,occasions,styles,cart,total,track,buy,simulate,readPhoto};
 })();

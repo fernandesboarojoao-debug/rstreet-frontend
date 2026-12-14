@@ -13,7 +13,24 @@
  const submit=label=>`<button class="primary">${label}</button>`;
  const img=p=>`<span class="thumb"><img src="${p.img}" alt="" loading="lazy"></span>`;
  const stock=p=>p.variants.reduce((n,v)=>n+v.stock,0);
- let tab=0,cfg=config(),items=catalog(),today=true,timer;
+ let tab=0,cfg=config(),items=catalog(),period=1,timer;
+ function periodEvents(){
+   const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-period+1);
+   return read('events',[]).filter(e=>!period||e.at>=start.getTime());
+ }
+ function exportStats(){
+   const events=periodEvents();
+   const rows=[['Referência','Produto','Cor','Estoque','Valor (R$)','Custo (R$)','Exibições','Provas','Carrinhos','Vendas simuladas']];
+   for(const p of items){
+     const count=k=>events.filter(e=>e.type===k&&e.ids.includes(p.id)).length;
+     const price=n=>(n/100).toFixed(2).replace('.',',');
+     rows.push([p.ref,p.name,p.color,stock(p),price(p.price),cfg.cost[p.id]!=null?price(cfg.cost[p.id]):'',
+       count('look'),count('fit'),count('cart'),count('simulated')]);
+   }
+   const file=new Blob(['\ufeff',rows.map(r=>r.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+   const a=document.createElement('a');a.download='studio-teste-'+(period||'historico')+'.csv';
+   a.href=URL.createObjectURL(file);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+ }
  function say(s){
    clearTimeout(timer);$('#toast').textContent=s;
    timer=setTimeout(()=>$('#toast').textContent='',3800);
@@ -25,29 +42,37 @@
    write('settings',next);show(tab);say('Alterações salvas neste aparelho.');
  }
  function summary(){
-   const events=read('events',[]).filter(e=>!today||day(e.at)===day(Date.now()));
+   const events=periodEvents();
    const list=type=>events.filter(e=>e.type===type), sales=list('simulated');
    const revenue=sales.reduce((a,s)=>a+s.value,0),cost=sales.reduce((a,s)=>a+s.cost,0);
    const n=list('cart').length,fit=list('fit'),low=items.filter(p=>p.variants.some(v=>v.stock<=cfg.low));
    const incomplete=sales.some(s=>s.cost==null);
-   function rank(rows,key){
+   function rank(rows,key,photos=false){
      const grouped=new Map();
      for(const row of rows)grouped.set(row,(grouped.get(row)||0)+1);
      const top=[...grouped].sort((a,b)=>b[1]-a[1]).slice(0,5);
-     return top.map(([k,v])=>`<div class="rank"><div class="row"><span>${esc(key(k))}</span><b>${v}</b></div><meter aria-label="${esc(key(k))}" min="0" max="${top[0][1]}" value="${v}"></meter></div>`).join('')||'<p>Sem atividade neste período.</p>';
+     return top.map(([k,v])=>{
+       const item=photos&&items.find(p=>p.id===Number(k));
+       return `<div class="statline">${item?img(item):''}<div class="rank"><div class="row"><span>${esc(key(k))}</span><b>${v}</b></div><meter aria-label="${esc(key(k))}" min="0" max="${top[0][1]}" value="${v}"></meter></div></div>`;
+     }).join('')||'<p>Sem atividade neste período.</p>';
    }
    const name=id=>items.find(p=>p.id===+id)?.name||'Peça';
-   const metrics=[['Looks montados',list('look').length],['Fotos experimentadas',fit.length],['Looks no carrinho',n],
+   const metrics=[['Looks exibidos',list('look').length],['Fotos experimentadas',fit.length],['Looks no carrinho',n],
    ['Vendas simuladas',sales.length],['Receita simulada',cash(revenue)],['Ticket médio',sales.length?cash(Math.round(revenue/sales.length)):'—'],
    ['Conversão do carrinho',n?(100*list('cart').filter(ev=>sales.some(s=>s.order===ev.at)).length/n).toFixed(1)+'%':'—'],
    ['Margem bruta simulada',incomplete?'Falta custo':sales.length?cash(revenue-cost):'—'],['Gasto com IA externa','US$ 0,00']];
    panel.innerHTML=heading('Visão geral','Atividade local · até 500 eventos recentes. Vendas simuladas consideram apenas a última seleção completa por checkout, sem taxas e frete.')+
-     `<div class="row"><button class="small" data-action="period">${today?'Hoje · ver todo o histórico':'Histórico · ver hoje'}</button>${active(cfg)?'<small>Campanha: '+esc(cfg.campaign)+'</small>':''}</div>
+     `<div class="row"><div class="sizes">${[['Hoje',1],['7 dias',7],['Histórico',0]].map(([t,id])=>`<button class="small" aria-pressed="${period===id}" data-action="period" data-id="${id}">${t}</button>`).join('')}</div>
+      <button class="small" data-action="report"><svg aria-hidden="true"><use href="studio-icons.svg#Download"/></svg>Exportar CSV</button></div>
+      ${active(cfg)?'<small>Campanha: '+esc(cfg.campaign)+'</small>':''}
      <h2>Desempenho do Studio</h2><div class="metrics">${metrics.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')}</div>
-     <h2>Peças mais experimentadas</h2>${rank(fit.flatMap(e=>e.ids),name)}
-     <h2>Looks mais montados</h2>${rank(list('look').map(e=>e.ids.join(':')),k=>k.split(':').map(name).join(' + '))}
+     <div class="insights"><section><h2>Peças mais experimentadas</h2>${rank(fit.flatMap(e=>e.ids),name,true)}</section>
+     <section><h2>Looks mais vistos</h2>${rank(list('look').map(e=>e.ids.join(':')),k=>k.split(':').map(name).join(' + '))}</section></div>
+     <h2>Ações sugeridas</h2>
+     <div class="line"><span>${items.filter(p=>p.variants.some(v=>!v.stock)).length} produtos com tamanho esgotado</span>${button('Ver esgotados','zeros')}</div>
+     <div class="line"><span>${items.filter(p=>cfg.cost[p.id]==null).length} produtos sem custo para cálculo da margem</span>${button('Revisar custos','missing')}</div>
      <h2>Reposição · ${low.length} produtos</h2><p>Variações com até ${cfg.low} unidades.</p>
-     ${low.slice(0,5).map(p=>'<div class="line">'+p.name+'<small>'+p.variants.filter(v=>v.stock<=cfg.low).map(v=>v.size+': '+v.stock).join(' · ')+'</small></div>').join('')}
+     ${low.sort((a,b)=>Math.min(...a.variants.map(v=>v.stock))-Math.min(...b.variants.map(v=>v.stock))).slice(0,5).map(p=>'<div class="line">'+img(p)+'<div class="info"><strong>'+p.name+'</strong><small>'+p.variants.filter(v=>v.stock<=cfg.low).map(v=>v.size+': '+v.stock).join(' · ')+'</small></div>'+button('Editar','edit',p.id)+'</div>').join('')}
      ${button('Conferir estoque','inventory')}
      <h2>Sem venda simulada no período</h2><p>${items.filter(p=>!sales.some(e=>e.ids.includes(p.id))).map(p=>p.name).join(' · ')||'Nenhuma peça'}</p>
      <h2>Operação local</h2><p>${list('error').length} erro(s) de página detectado(s) neste navegador. Sem envio de registros ou monitoramento em segundo plano.</p>
@@ -69,9 +94,26 @@
  function inventory(){
    panel.innerHTML=heading('Estoque e custos','Saldos de teste por tamanho, compartilhados entre o catálogo fictício e o Studio.')+
     '<label>Pesquisar<input type="search" id="q" placeholder="Nome, marca ou referência"></label><h2>Produtos participantes</h2>'+
+    '<div class="sizes" id="filter">'+['Todos','Esgotados','Estoque baixo','Sem custo','Fora do Studio'].map((s,i)=>'<button class="small" data-filter-id="'+i+'" aria-pressed="'+(i===0)+'">'+s+'</button>').join('')+'</div><p role="status" id="found"></p>'+
     items.map(p=>`<div class="line" data-filter="${p.name} ${p.brand} ${p.ref}">${img(p)}<div class="info"><strong>${p.name}</strong><small>${p.ref} · ${p.brand} · ${cash(p.price)}</small></div>
     <small>${stock(p)} un. · ${cfg.hidden.includes(p.id)?'Fora do Studio':'Participa'}</small>${button('Editar','edit',p.id)}</div>`).join('');
-   $('#q').oninput=e=>panel.querySelectorAll('[data-filter]').forEach(l=>l.hidden=!l.dataset.filter.toLowerCase().includes(e.target.value.toLowerCase()));
+   const norm=str=>str.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+   const update=()=>{
+     const i=+$('#filter [aria-pressed=true]').dataset.filterId;
+     let visible=0;
+     panel.querySelectorAll('[data-filter]').forEach((l,k)=>{
+       const p=items[k];
+       const ok=[true,p.variants.some(v=>!v.stock),p.variants.some(v=>v.stock<=cfg.low),cfg.cost[p.id]==null,cfg.hidden.includes(p.id)][i];
+       l.hidden=!ok||!norm(l.dataset.filter).includes(norm($('#q').value.trim()));
+       if(!l.hidden)visible++;
+     });
+     $('#found').textContent=visible+' de '+items.length+' produtos';
+   };
+   $('#filter').onclick=e=>{
+     const btn=e.target.closest('button');if(!btn)return;
+     $('#filter [aria-pressed=true]').setAttribute('aria-pressed','false');btn.setAttribute('aria-pressed','true');update();
+   };
+   $('#q').oninput=update;update();
  }
  function editor(p){
    const saved=read('suppliers',{})[p.id]||'';
@@ -174,8 +216,10 @@
    const btn=e.target.closest('[data-action]');if(!btn)return;
    const a=btn.dataset.action,id=Number(btn.dataset.id);
    if(a==='tab'){show(id);$('#tabs [aria-pressed=true]').focus({preventScroll:true});}
-   if(a==='period'){today=!today;summary();}
-   if(a==='inventory')show(2);
+   if(a==='period'){period=id;summary();}
+   if(a==='report')exportStats();
+   if(a==='zeros'||a==='missing'){show(2);document.querySelector('[data-filter-id="'+(a==='zeros'?1:3)+'"]').click();window.scrollTo(0,0);}
+   if(a==='inventory'){show(2);window.scrollTo(0,0);}
    if(a==='edit')editor(items.find(p=>p.id===id));
    if(a==='close')modal.close();
    if(a==='stop')save({...cfg,campaign:'',promo:[],discount:0,start:'',end:''},'Campanha encerrada');
