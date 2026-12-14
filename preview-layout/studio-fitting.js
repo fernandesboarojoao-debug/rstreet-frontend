@@ -77,12 +77,13 @@
   }
   async function load(file){
     if(!file||!$('#ok')?.checked)return;
-    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10485760)return say('Escolha JPG, PNG ou WebP de até 10 MB.');
     const id=++generation;
     $('#ok').disabled=true;dialog.querySelectorAll('button[data-fit]').forEach(b=>b.disabled=true);
     $('#progress').textContent='Preparando a imagem neste aparelho…';
     try{
-      const bmp=await createImageBitmap(file);
+      const photo=await Street.readPhoto(file);
+      if(id!==generation||!dialog.open)return;
+      const bmp=await createImageBitmap(photo);
       if(id!==generation||!dialog.open){bmp.close();return;}
       const ratio=Math.min(1,1400/Math.max(bmp.width,bmp.height));
       source=document.createElement('canvas');source.width=Math.round(bmp.width*ratio);source.height=Math.round(bmp.height*ratio);
@@ -92,7 +93,7 @@
       try{pts=await provider.locate(source,id);}catch{}
       if(generation!==id||!dialog.open)return;
       prepare(pts);
-    }catch{if(id===generation){erase();open();say('Não foi possível ler a foto. Use outro arquivo.');}}
+    }catch{if(id===generation){erase();open();say('Não foi possível ler a foto. Use JPG, PNG ou WebP de até 10 MB.');}}
   }
   function prepare(pts){
     manual=!pts;marks=anchor(source,pts);

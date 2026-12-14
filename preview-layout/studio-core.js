@@ -143,5 +143,17 @@
   }
   addEventListener('error',e=>track('error',[],{page:location.pathname.split('/').pop().slice(0,35),line:Number(e.lineno)||0}));
   addEventListener('unhandledrejection',()=>track('error'));
-  window.Street={catalog,fixtures,options,suggest,read,write,config,active,cash,installments,pref,labels,sizes,occasions,styles,cart,total,track,buy,simulate};
+  // Some mobile pickers return an empty MIME type. Never trust the extension alone.
+  async function readPhoto(file){
+    if(!file||file.size<12||file.size>10485760)throw Error('Arquivo inválido');
+    const bytes=new Uint8Array(await file.slice(0,16).arrayBuffer());
+    const starts=(...n)=>n.every((b,i)=>bytes[i]===b);
+    let type;
+    if(starts(255,216,255))type='image/jpeg';
+    else if(starts(137,80,78,71,13,10,26,10))type='image/png';
+    else if(starts(82,73,70,70)&&String.fromCharCode(...bytes.slice(8,12))==='WEBP')type='image/webp';
+    if(!type)throw Error('Formato inválido');
+    return file.slice(0,file.size,type);
+  }
+  window.Street={catalog,fixtures,options,suggest,read,write,config,active,cash,installments,pref,labels,sizes,occasions,styles,cart,total,track,buy,simulate,readPhoto};
 })();

@@ -137,10 +137,10 @@
     <div id="draft" aria-live="polite"></div><h2>Rascunhos locais</h2>`+
     read('drafts',[]).map((d,i)=>`<div class="line"><div class="info"><strong>${esc(d.name)}</strong><small>${esc(d.color)} · ${esc(d.category)} · ${esc(d.description)}</small></div>${button('Excluir','remove',i)}</div>`).join('');
    $('#upload').onchange=async e=>{
-     const file=e.target.files[0],target=$('#draft');
-     if(!file||file.size>10485760||!/^image\/(jpeg|png|webp)$/.test(file.type))return say('Use JPG, PNG ou WebP de até 10 MB.');
+     const target=$('#draft');
      target.textContent='Analisando cor e silhueta…';e.target.disabled=true;
      try{
+       const file=await Street.readPhoto(e.target.files[0]);
        const vec=await signature(file);
        if(!samples){
          samples=[];
@@ -158,7 +158,7 @@
        target.querySelector('form').onsubmit=ev=>{
          ev.preventDefault();write('drafts',[Object.fromEntries(new FormData(ev.target)),...read('drafts',[])].slice(0,30));drafts();
        };
-     }catch{samples=null;target.textContent='Não foi possível interpretar a imagem.';}finally{e.target.disabled=false;}
+     }catch{samples=null;target.textContent='Não foi possível interpretar a imagem. Use JPG, PNG ou WebP de até 10 MB.';}finally{e.target.disabled=false;}
    };
  }
  function history(){
