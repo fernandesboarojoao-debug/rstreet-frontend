@@ -33,6 +33,18 @@ window.RStreetTrack=new Proxy({}, {get:()=>()=>{}});
           bottom: calc(16px + env(safe-area-inset-bottom, 0px));
           width: 54px;
         }
+      }
+      @media (max-width:900px) {
+        nav .rstreet-whatsapp-float {
+          position:absolute; left:68px; right:auto; top:50%; bottom:auto;
+          transform:translateY(-50%); width:40px; z-index:2;
+        }
+      }
+      @media (max-width:560px) {
+        nav .rstreet-whatsapp-float { left:60px; width:36px; }
+      }
+      @media (max-width:359px) {
+        nav .rstreet-whatsapp-float { left:58px; width:32px; }
       }`;
     document.head.appendChild(style);
 
@@ -44,7 +56,11 @@ window.RStreetTrack=new Proxy({}, {get:()=>()=>{}});
     link.rel = 'noopener';
     link.setAttribute('aria-label', 'Falar com a R Street no WhatsApp');
     link.innerHTML = '<img class="rstreet-whatsapp-float-img" src="whatsapp-floating.webp" alt="">';
-    document.body.appendChild(link);
+    const nav = document.querySelector('#navCartBtn')?.closest('nav');
+    const compact = window.matchMedia('(max-width:900px)');
+    const place = () => (nav && compact.matches ? nav : document.body).appendChild(link);
+    place();
+    if (nav) compact.addEventListener('change', place);
   }
 
 

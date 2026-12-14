@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta name="robots" content="noindex,nofollow,noarchive">
+<script src="studio-core.js"></script>
 <script src="preview-sandbox.js"></script>
 <link rel="stylesheet" href="preview-sandbox.css">
 <script src="rstreet-checkout-state.js"></script>
@@ -69,7 +70,6 @@
   .nav-actions { margin-left:auto; display:flex; align-items:center; gap:14px; }
   .nav-cart-btn { color:var(--gold); text-decoration:none; font-size:12px; border:1px solid rgba(200,169,110,0.42); padding:8px 16px; border-radius:2px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; display:flex; align-items:center; gap:9px; transition:all .25s; background:rgba(200,169,110,0.06); }
   .nav-cart-btn:hover { background:var(--gold); color:var(--black); }
-  .nav-cart-icon { font-size:15px; line-height:1; }
   .nav-cart-count { min-width:22px; height:22px; padding:0 6px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; background:var(--gold); color:var(--black); font-size:11px; font-weight:900; letter-spacing:0; }
   .nav-cart-btn:hover .nav-cart-count { background:var(--black); color:var(--gold); }
   .mobile-menu-toggle {
@@ -660,7 +660,7 @@
   .catalog-rail { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(156px,190px); gap:12px; overflow-x:auto; padding-bottom:8px; scroll-snap-type:x mandatory; }
   .catalog-rail::-webkit-scrollbar { height:6px; }
   .catalog-rail::-webkit-scrollbar-thumb { background:rgba(200,169,110,.35); border-radius:10px; }
-  .showcase-card { background:var(--gray-800); border:1px solid rgba(255,255,255,.08); border-radius:4px; overflow:hidden; text-decoration:none; color:var(--white); scroll-snap-align:start; min-width:0; cursor:pointer; }
+  .showcase-card { display:flex; flex-direction:column; background:var(--gray-800); border:1px solid rgba(255,255,255,.08); border-radius:4px; overflow:hidden; text-decoration:none; color:var(--white); scroll-snap-align:start; min-width:0; cursor:pointer; }
   .showcase-card-media { aspect-ratio:1/1; background:var(--gray-700); display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
   .showcase-media-slot { width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
   .showcase-card-media img, .showcase-card-media video { width:100%; height:100%; object-fit:contain; display:block; }
@@ -676,9 +676,9 @@
   .showcase-color-dot { width:20px; height:20px; flex:0 0 20px; border-radius:50%; border:1px solid rgba(255,255,255,.78); background:var(--gray-700); box-shadow:0 3px 10px rgba(0,0,0,.35); overflow:hidden; padding:0; cursor:pointer; }
   .showcase-color-dot img { width:100%; height:100%; object-fit:cover; display:block; }
   .showcase-color-dot.is-active { border-color:var(--gold); transform:scale(1.08); }
-  .showcase-card-body { padding:10px; }
+  .showcase-card-body { flex:1; display:flex; flex-direction:column; padding:10px; }
   .showcase-card-brand { color:var(--gold); font-size:10px; letter-spacing:2px; text-transform:uppercase; font-weight:800; margin-bottom:5px; }
-  .showcase-card-name { font-size:13px; font-weight:800; line-height:1.35; min-height:36px; }
+  .showcase-card-name { font-size:13px; font-weight:800; line-height:1.35; min-height:36px; flex:1; overflow-wrap:anywhere; }
   .showcase-card-price { margin-top:8px; font-family:'Bebas Neue', sans-serif; color:var(--gold); font-size:22px; line-height:1; }
   .showcase-card-old { color:var(--gray-400); text-decoration:line-through; font-size:12px; margin-top:4px; }
   .showcase-card-installment { color:var(--gray-400); font-size:9px; font-weight:800; letter-spacing:.7px; text-transform:uppercase; margin-top:3px; }
@@ -1334,7 +1334,10 @@
     .mobile-menu-toggle { width:38px; height:38px; font-size:21px; }
     #navCartBtn { right:14px; top:12px; min-height: 38px; padding: 8px 10px !important; }
     #navCartBtn .nav-cart-label { display:none; }
-    #navCartBtn .nav-cart-icon { font-size:17px; }
+    @media (max-width:359px) {
+      .nav-logo { font-size:20px; letter-spacing:2px; }
+      #navCartBtn { padding-inline:6px !important; gap:5px; }
+    }
     .catalog-header { min-height: 388px; padding: 88px 20px 24px; }
     .catalog-header::before { font-size: 92px; right: -54px; bottom: 18px; letter-spacing: 9px; }
     .catalog-header-label { letter-spacing: 3px; line-height: 1.6; }
@@ -1429,7 +1432,7 @@
     .nav-actions { gap:8px; }
     .nav-actions a { padding-inline:10px; letter-spacing:.5px; }
   }
-  .product-card { display:flex; flex-direction:column; min-width:0; align-self:start; }
+  .product-card { display:flex; flex-direction:column; min-width:0; align-self:stretch; }
   .product-card .product-img-wrap { flex:none; }
   .product-card:hover { transform:none; }
   .product-card .product-img { filter:none; transform:none; }
@@ -1440,9 +1443,9 @@
     .product-card .product-img { transition:none; }
     .product-card:hover .product-img { transform:none; }
   }
-  .product-card .product-body { display:flex; flex-direction:column; padding:14px; min-width:0; }
+  .product-card .product-body { display:flex; flex:1; flex-direction:column; padding:14px; min-width:0; }
   .product-card .product-brand { font-size:11px; letter-spacing:1px; }
-  .product-card .product-name { font-size:15px; line-height:1.35; margin:0; color:var(--white); text-decoration:none; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+  .product-card .product-name { flex:1 0 auto; font-size:15px; line-height:1.35; margin:0; color:var(--white); text-decoration:none; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
   .product-card .product-name:hover { text-decoration:underline; }
   .product-card .catalog-color-swatches { padding:3px; gap:6px; }
   .product-card .catalog-color-swatch { width:26px; height:26px; flex-basis:26px; }
@@ -1489,7 +1492,7 @@
   <div class="nav-actions">
     <a href="acompanhar.html" class="nav-action">Acompanhar Pedido</a>
     <a href="sobre.html" class="nav-back">Sobre a Loja</a>
-    <a href="carrinho.html" class="nav-cart-btn" id="navCartBtn" data-cart-drawer-trigger><span class="nav-cart-icon">🛍</span><span class="nav-cart-label">Carrinho</span><span class="nav-cart-count" id="navCartCount">0</span></a>
+    <a href="carrinho.html" class="nav-cart-btn" id="navCartBtn" aria-label="Abrir carrinho" data-cart-drawer-trigger><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><span class="nav-cart-label">Carrinho</span><span class="nav-cart-count" id="navCartCount">0</span></a>
   </div>
 </nav>
 
@@ -1597,6 +1600,12 @@
   </div>
 </div>
 
+<section id="studio-entry" style="background:#171717;color:white;padding:18px 5%;border-block:1px solid #363129;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px">
+  <img alt="" src="studio-logo.webp" width="46" height="46">
+  <div style="margin-right:auto"><h2 style="font:32px 'Bebas Neue',sans-serif">R Street Studio</h2><p style="color:#ddd;font-size:13px">Um look completo no seu estilo.</p></div>
+  <a href="studio.html" style="padding:14px 20px;background:#dec08a;font-weight:700;color:black;text-decoration:none">Monte seu look</a>
+</section>
+<script>document.getElementById('studio-entry').style.display=Street.config().look&&!location.search?'flex':'none'</script>
 <section class="catalog-quick-nav" aria-label="Atalhos do catálogo">
   <button type="button" class="catalog-quick-link" data-quick-mode="featured" onclick="setMobileCatalogMode('featured')">
     <span class="catalog-quick-kicker">Vitrine</span>
@@ -3988,7 +3997,7 @@ function renderInstallmentText(price) {
   const installments = getInstallmentCount(price);
   return installments > 1
     ? `em at\u00e9 ${installments}x sem juros`
-    : '1x sem juros';
+    : 'À vista';
 }
 
 function getPixPrice(value) {

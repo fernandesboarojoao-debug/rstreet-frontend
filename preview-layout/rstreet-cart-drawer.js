@@ -38,12 +38,8 @@
     const total = getCartCount(cart);
     document.querySelectorAll('#navCartCount, [data-cart-count]').forEach(el => {
       el.textContent = total;
+      el.closest('#navCartBtn')?.setAttribute('aria-label', 'Abrir carrinho, ' + total + (total === 1 ? ' item' : ' itens'));
     });
-  }
-
-  function itemMax(item) {
-    const stock = Number(item.estoque);
-    return Number.isFinite(stock) && stock >= 0 ? stock : Math.max(1, Number(item.qty) || 1);
   }
 
   function changeQty(index, delta) {
@@ -55,7 +51,7 @@
       refreshCartStock();
       return;
     }
-    const max = itemMax(item);
+    const max = window.RStreetCheckoutState.lineLimit(item, cart);
     const nextQty = Math.max(1, Math.min(max, (Number(item.qty) || 1) + delta));
     if (delta > 0 && (Number(item.qty) || 1) >= max) {
       showDrawerNotice(`Temos apenas ${max} unidade(s) disponível(is).`);
@@ -104,7 +100,7 @@
         item.tamanho ? `Tam: ${item.tamanho}` : '',
         item.referencia ? `Ref: ${item.referencia}` : ''
       ].filter(Boolean).join(' - ');
-      const max = itemMax(item);
+      const max = window.RStreetCheckoutState.lineLimit(item, cart);
       const qty = Number(item.qty) || 1;
       return `
         <div class="rstreet-cart-item">
@@ -162,8 +158,8 @@
         const ids = productIds.join(',');
         const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
         const [prodRes, varRes] = await Promise.all([
-          (globalThis.RStreetCatalogData?.fetchAll || fetch)(`${SUPABASE_URL}/rest/v1/produtos?id=in.(${ids})&select=id,estoque,ativo,preco`, { headers, signal: AbortSignal.timeout(12000) }),
-          (globalThis.RStreetCatalogData?.fetchAll || fetch)(`${SUPABASE_URL}/rest/v1/produto_variantes?produto_id=in.(${ids})&select=id,produto_id,estoque,ativo,preco,imagem_url,imagens`, { headers, signal: AbortSignal.timeout(12000) })
+          (globalThis.RStreetCatalogData?.fetchAll || fetch)(`${SUPABASE_URL}/rest/v1/produtos?id=in.(${ids})&select=id,tamanhos,estoque,ativo,preco`, { headers, signal: AbortSignal.timeout(12000) }),
+          (globalThis.RStreetCatalogData?.fetchAll || fetch)(`${SUPABASE_URL}/rest/v1/produto_variantes?produto_id=in.(${ids})&select=id,produto_id,cor,tamanho,estoque,ativo,preco,imagem_url,imagens`, { headers, signal: AbortSignal.timeout(12000) })
         ]);
         if (!prodRes.ok || !varRes.ok) throw new Error('Falha ao consultar estoque.');
         const [products, variants] = await Promise.all([prodRes.json(), varRes.json()]);
@@ -174,55 +170,7 @@
           if (!retry) showDrawerNotice('O carrinho mudou. Abra novamente para confirmar os itens.');
           return;
         }
-        const notices = [];
-        const consolidados = new Map();
-
-        cart.forEach(item => {
-          const key = `${Number(item.id)}:${Number(item.produto_variante_id) || 0}`;
-          const existente = consolidados.get(key);
-          if (existente) existente.qty += Math.max(1, Number(item.qty) || 1);
-          else consolidados.set(key, { ...item, qty: Math.max(1, Number(item.qty) || 1) });
-        });
-
-        const next = [...consolidados.values()].map(item => {
-          const held = window.RStreetCheckoutState?.preserve(item);
-          if (held) return held;
-          const product = products.find(p => Number(p.id) === Number(item.id));
-          if (!product || product.ativo === false) {
-            notices.push(`${item.nome || 'Produto'} não está mais disponível e foi removido.`);
-            return null;
-          }
-
-          let estoque = Math.max(0, Number(product.estoque) || 0);
-          item = { ...item, preco: Number(product.preco) };
-          const hasVariants = variants.some(v => Number(v.produto_id) === Number(item.id) && v.ativo !== false);
-          if (hasVariants && !item.produto_variante_id) {
-            notices.push(`${item.nome || 'Produto'} precisa de cor e tamanho e foi removido.`);
-            return null;
-          }
-
-          if (item.produto_variante_id) {
-            const variant = variants.find(v => Number(v.id) === Number(item.produto_variante_id));
-            if (!variant || Number(variant.produto_id) !== Number(item.id) || variant.ativo === false || Number(variant.estoque) <= 0) {
-              notices.push(`${item.nome || 'Produto'} esgotou e foi removido.`);
-              return null;
-            }
-            estoque = Math.max(0, Number(variant.estoque) || 0);
-            if (variant.preco != null) item = { ...item, preco: Number(variant.preco) };
-            const images = Array.isArray(variant.imagens) && variant.imagens.length
-              ? variant.imagens
-              : (variant.imagem_url ? [variant.imagem_url] : []);
-            if (images[0]) item = { ...item, imagem: images[0] };
-          }
-
-          if (estoque <= 0) {
-            notices.push(`${item.nome || 'Produto'} esgotou e foi removido.`);
-            return null;
-          }
-          const qty = Math.min(item.qty, estoque);
-          if (qty !== item.qty) notices.push(`A quantidade de ${item.nome || 'produto'} foi ajustada para ${qty}.`);
-          return { ...item, qty, estoque };
-        }).filter(Boolean);
+        const { next, notices } = window.RStreetCheckoutState.reconcile(cart, products, variants);
 
         stockReady = true;
         if (saveCart(next) === false) { stockReady = false; renderDrawer(); return; }

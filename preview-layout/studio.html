@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#101011">
+<title>Monte seu look | R Street Studio</title>
+<link rel="icon" href="favicon-48.png">
+<link rel="stylesheet" href="preview-fonts.css">
+<link rel="stylesheet" href="studio.css">
+<script defer src="studio-core.js"></script>
+<script defer src="studio.js"></script>
+<script defer src="studio-fitting.js"></script>
+</head>
+<body>
+<header><div class="bar">
+ <a href="catalogo.html" class="logo"><img src="studio-logo.webp" width="53" height="53" alt="R Street"></a>
+ <nav aria-label="Studio">
+  <a href="studio.html" aria-current="page">Monte seu look</a>
+  <button data-act="try">Provador virtual</button>
+  <a href="catalogo.html">Catálogo</a>
+ </nav>
+ <div class="tools">
+  <a href="gestao.html" aria-label="Gestão de teste" title="Gestão de teste"><svg><use href="studio-icons.svg#LayoutDashboard"/></svg></a>
+  <button data-act="favorites" aria-label="Looks favoritos" title="Looks favoritos"><svg><use href="studio-icons.svg#Heart"/></svg></button>
+  <a href="carrinho.html" aria-label="Carrinho" title="Carrinho"><svg><use href="studio-icons.svg#ShoppingBag"/></svg><span id="badge">0</span></a>
+ </div>
+</div></header>
+<main id="studio"></main>
+<footer><span>Prévia privada · Produtos e preços fictícios</span><a href="gestao.html">Gestão do Studio</a></footer>
+<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+<div role="status" id="toast"></div>
+</body></html>

@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta name="robots" content="noindex,nofollow,noarchive">
+<script src="studio-core.js"></script>
 <script src="preview-sandbox.js"></script>
 <link rel="stylesheet" href="preview-sandbox.css">
 <script src="rstreet-checkout-state.js"></script>
@@ -346,10 +347,10 @@ async function loadLatestProducts() {
   const request = ++stockRequestVersion;
   try {
     const [prodRes, varRes] = await Promise.all([
-      (globalThis.RStreetCatalogData?.fetchAll || fetch)(`${SUPABASE_URL}/rest/v1/produtos?select=id,estoque,ativo,preco`, {
+      (globalThis.RStreetCatalogData?.fetchAll || fetch)(`${SUPABASE_URL}/rest/v1/produtos?select=id,tamanhos,estoque,ativo,preco`, {
         headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }, signal: AbortSignal.timeout(12000)
       }),
-      (globalThis.RStreetCatalogData?.fetchAll || fetch)(`${SUPABASE_URL}/rest/v1/produto_variantes?select=id,produto_id,estoque,ativo,preco,imagem_url,imagens`, {
+      (globalThis.RStreetCatalogData?.fetchAll || fetch)(`${SUPABASE_URL}/rest/v1/produto_variantes?select=id,produto_id,cor,tamanho,estoque,ativo,preco,imagem_url,imagens`, {
         headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }, signal: AbortSignal.timeout(12000)
       })
     ]);
@@ -378,61 +379,7 @@ async function loadLatestProducts() {
 function syncCartWithStock() {
   const cart = getCart();
   if (!stockValidationOk || !cart.length) return;
-  let changed = false;
-  const notices = [];
-  const consolidados = new Map();
-  cart.forEach(item => {
-    const key = `${Number(item.id)}:${Number(item.produto_variante_id) || 0}`;
-    const existente = consolidados.get(key);
-    if (existente) {
-      existente.qty += Math.max(1, Number(item.qty) || 1);
-      changed = true;
-    } else {
-      consolidados.set(key, { ...item, qty: Math.max(1, Number(item.qty) || 1) });
-    }
-  });
-
-  const next = [...consolidados.values()].map(item => {
-    const held = window.RStreetCheckoutState?.preserve(item);
-    if (held) return held;
-    const original = JSON.stringify(item);
-    const product = latestProducts.find(p => Number(p.id) === Number(item.id));
-    if (!product) {
-      changed = true;
-      notices.push(`${item.nome} não está mais disponível e foi removido do carrinho.`);
-      return null;
-    }
-    let estoque = product.ativo === false ? 0 : Math.max(0, Number(product.estoque) || 0);
-    item = { ...item, preco: Number(product.preco) };
-    const productHasVariants = latestVariants.some(v => Number(v.produto_id) === Number(item.id) && v.ativo !== false);
-    if (productHasVariants && !item.produto_variante_id) {
-      changed = true;
-      notices.push(`${item.nome} precisa de cor e tamanho. Escolha novamente no produto.`);
-      return null;
-    }
-    if (item.produto_variante_id) {
-      const variant = latestVariants.find(v => Number(v.id) === Number(item.produto_variante_id));
-      if (!variant || Number(variant.produto_id) !== Number(item.id) || variant.ativo === false || Number(variant.estoque) <= 0) {
-        changed = true;
-        notices.push(`${item.nome}${item.cor ? ' - '+item.cor : ''}${item.tamanho ? ' / '+item.tamanho : ''} esgotou ou não está mais disponível e foi removido do carrinho.`);
-        return null;
-      }
-      estoque = Math.max(0, Number(variant.estoque) || 0);
-      if (variant.preco !== null && variant.preco !== undefined) item = { ...item, preco: Number(variant.preco) };
-      const variantImages = Array.isArray(variant.imagens) && variant.imagens.length ? variant.imagens : variant.imagem_url ? [variant.imagem_url] : [];
-      if (variantImages[0]) item = { ...item, imagem: variantImages[0] };
-    }
-    if (estoque <= 0) {
-      changed = true;
-      notices.push(`${item.nome} esgotou e foi removido do carrinho.`);
-      return null;
-    }
-    const qty = Math.min(item.qty, estoque);
-    if (qty !== item.qty || item.estoque !== estoque) changed = true;
-    if (original !== JSON.stringify(item)) changed = true;
-    if (qty !== item.qty) notices.push(`A quantidade de ${item.nome} foi ajustada para ${qty}.`);
-    return { ...item, qty, estoque };
-  }).filter(item => item && item.qty > 0);
+  const { changed, next, notices } = window.RStreetCheckoutState.reconcile(cart, latestProducts, latestVariants);
   if (changed || next.length !== cart.length) {
     if (saveCart(next) === false) { stockValidationOk = false; render(); return; }
     (notices.length ? notices : ['Carrinho atualizado conforme o estoque atual.']).slice(0, 3).forEach(toast);
@@ -496,9 +443,9 @@ function render() {
       <div class="item-controls">
         <div class="qty-wrap">
           <button type="button" class="qty-btn" aria-label="Diminuir quantidade de ${escapeAttr(item.nome || 'Produto')}" onclick="changeQty(${idx}, -1)">−</button>
-          <input class="qty-num" type="number" value="${item.qty}" min="1" max="99"
+          <input class="qty-num" type="number" value="${item.qty}" min="1" max="${window.RStreetCheckoutState.lineLimit(item, cart)}"
             aria-label="Quantidade de ${escapeAttr(item.nome || 'Produto')}" onchange="setQty(${idx}, this.value)" readonly>
-          <button type="button" class="qty-btn" aria-label="Aumentar quantidade de ${escapeAttr(item.nome || 'Produto')}" onclick="changeQty(${idx}, +1)" ${!stockValidationOk || item.qty >= (Number(item.estoque) || 0) ? 'disabled' : ''}>+</button>
+          <button type="button" class="qty-btn" aria-label="Aumentar quantidade de ${escapeAttr(item.nome || 'Produto')}" onclick="changeQty(${idx}, +1)" ${!stockValidationOk || item.qty >= window.RStreetCheckoutState.lineLimit(item, cart) ? 'disabled' : ''}>+</button>
         </div>
         <button type="button" class="remove-btn" aria-label="Remover ${escapeAttr(item.nome || 'Produto')} do carrinho" onclick="removeItem(${idx})">✕ Remover</button>
       </div>
@@ -519,8 +466,7 @@ function updateTotals(cart) {
 function changeQty(idx, delta) {
   const cart = getCart();
   if (!cart[idx]) return;
-  const estoque = Number(cart[idx].estoque);
-  const max = Number.isFinite(estoque) && estoque >= 0 ? estoque : Math.max(1, Number(cart[idx].qty) || 1);
+  const max = window.RStreetCheckoutState.lineLimit(cart[idx], cart);
   if (delta > 0 && cart[idx].qty >= max) {
     toast(`Temos apenas ${max} unidade(s) disponível(is).`);
     return;
@@ -533,8 +479,7 @@ function changeQty(idx, delta) {
 function setQty(idx, val) {
   const cart = getCart();
   if (!cart[idx]) return;
-  const estoque = Number(cart[idx].estoque);
-  const max = Number.isFinite(estoque) && estoque >= 0 ? estoque : Math.max(1, Number(cart[idx].qty) || 1);
+  const max = window.RStreetCheckoutState.lineLimit(cart[idx], cart);
   cart[idx].qty = Math.min(max, Math.max(1, parseInt(val) || 1));
   if (saveCart(cart) === false) return;
   render();
@@ -547,8 +492,7 @@ function removeItem(idx) {
   if (el) el.classList.add('removing');
   setTimeout(() => {
     const cart = getCart();
-    const currentIndex = cart.findIndex(item => Number(item.id) === Number(selected.id)
-      && Number(item.produto_variante_id || 0) === Number(selected.produto_variante_id || 0)
+    const currentIndex = cart.findIndex(item => window.RStreetCheckoutState.key(item) === window.RStreetCheckoutState.key(selected)
       && (item.checkoutLineId || null) === (selected.checkoutLineId || null));
     if (currentIndex < 0) return;
     cart.splice(currentIndex, 1);

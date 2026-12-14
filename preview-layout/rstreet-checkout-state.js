@@ -6,8 +6,65 @@
     try { return JSON.parse(root.localStorage.getItem(key) || 'null') ?? fallback; }
     catch { return fallback; }
   }
+  const norm = value => String(value ?? '').trim().toLowerCase();
   function key(item) {
-    return `${Number(item.id ?? item.produto_id)}:${Number(item.produto_variante_id) || 0}`;
+    const id = Number(item.id ?? item.produto_id);
+    return item.produto_variante_id ? id + ':' + Number(item.produto_variante_id) : id + ':0:' + norm(item.tamanho);
+  }
+  function lineLimit(item, cart) {
+    const stock = Math.max(0, Number(item.estoque) || 0);
+    if (item.produto_variante_id) return stock;
+    return Math.max(0, stock - cart.reduce((sum, other) =>
+      other !== item && !other.produto_variante_id && Number(other.id) === Number(item.id)
+        ? sum + Number(other.qty) : sum, 0));
+  }
+
+  // Different sizes may share one product balance. Never silently substitute a different variant.
+  function reconcile(cart, products, variants) {
+    if (!Array.isArray(products) || !Array.isArray(variants)) throw Error('Resposta de estoque inválida.');
+    const lines = new Map(), notices = [], used = new Map();
+    const byProduct = new Map(products.map(p => [Number(p.id), p]));
+    const byVariant = new Map(variants.filter(v => v.ativo !== false).map(v => [Number(v.id), v]));
+    const withVariants = new Set([...byVariant.values()].map(v => Number(v.produto_id)));
+    for (const item of cart) {
+      const line = lines.get(key(item));
+      if (line) line.qty += Number(item.qty);
+      else lines.set(key(item), { ...item, qty: Number(item.qty) });
+    }
+    const next = [];
+    for (const item of lines.values()) {
+      const held = preserve(item);
+      if (held) { next.push(held); continue; }
+      const id = Number(item.id), p = byProduct.get(id);
+      const v = byVariant.get(Number(item.produto_variante_id));
+      const name = item.nome || 'Produto';
+      if (!p || p.ativo === false) {
+        notices.push(name + ' não está mais disponível e foi removido.');
+        continue;
+      }
+      const wrongVariant = item.produto_variante_id
+        ? !v || Number(v.produto_id) !== id || ['cor', 'tamanho'].some(k => v[k] != null && norm(v[k]) !== norm(item[k]))
+        : withVariants.has(id) || (p.tamanhos?.length && !p.tamanhos.some(size => norm(size) === norm(item.tamanho)));
+      if (wrongVariant) {
+        notices.push(name + ': a opção mudou e foi removida. Escolha novamente a cor e o tamanho.');
+        continue;
+      }
+      const estoque = Math.max(0, Number(v?.estoque ?? (v ? 0 : p.estoque)) || 0);
+      const taken = v ? 0 : used.get(id) || 0;
+      const qty = Math.min(item.qty, estoque - taken);
+      if (qty <= 0) {
+        notices.push(name + ': sem estoque disponível para essa opção. Item removido.');
+        continue;
+      }
+      if (!v) used.set(id, taken + qty);
+      if (qty !== item.qty) notices.push('A quantidade de ' + name + ' foi ajustada para ' + qty + '.');
+      const preco = Number(v?.preco ?? p.preco);
+      if (!Number.isFinite(preco) || preco <= 0) throw Error('Preço indisponível.');
+      if (preco !== Number(item.preco)) notices.push('O preço de ' + name + ' foi atualizado. Confira o total.');
+      const image = v?.imagens?.[0] || v?.imagem_url;
+      next.push({ ...item, qty, estoque, preco, ...(image ? { imagem: image } : {}) });
+    }
+    return { next, notices, changed: JSON.stringify(next) !== JSON.stringify(cart) };
   }
   function records() {
     try {
@@ -39,7 +96,7 @@
       root.localStorage.setItem(storageKey, JSON.stringify({
         token, orderId: response.pedido_id || previous.orderId || null, until,
         items: previous.items || items.map(item => ({ id: Number(item.id), produto_variante_id: Number(item.produto_variante_id) || null,
-          qty: Math.max(1, Number(item.qty) || 1), checkoutLineId: item.checkoutLineId || null })),
+          tamanho: item.tamanho || null, qty: Math.max(1, Number(item.qty) || 1), checkoutLineId: item.checkoutLineId || null })),
       }));
     } catch {}
   }
@@ -94,5 +151,5 @@
       return false;
     }
   }
-  root.RStreetCheckoutState = { remember, available, preserve, protectedQuantity, attemptFor, release, complete };
+  root.RStreetCheckoutState = { key, lineLimit, reconcile, remember, available, preserve, protectedQuantity, attemptFor, release, complete };
 })(window);

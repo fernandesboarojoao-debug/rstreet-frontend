@@ -10,6 +10,11 @@
  const variants=products.flatMap((p,i)=>['Preto','Vinho','Marinho'].flatMap((cor,c)=>['M','G'].map((tamanho,s)=>({id:p.id*100+c*10+s+1,produto_id:p.id,ativo:true,cor,tamanho,estoque:c===2?0:c===0?(s?1:3):2,preco:p.preco,imagem_url:image(i+c),imagens:[image(i+c),image(i+c+1)],ordem:c,cor_hex:['#111111','#702233','#182c53'][c]}))));
  const themes=[{id:1,nome:'Colecao demonstracao',titulo:'Vitrine de teste',texto:'Campanha ficticia para conferir imagens, navegacao e produtos.',slug:'demonstracao',status:'ativo',local_exibicao:'ambos',cor_destaque:'#c8a96e',banner_url:origin+'/hero-primavera.png',banner_desktop_url:origin+'/hero-primavera.png',banner_mobile_url:origin+'/hero-primavera.png',botao_texto:'Ver campanha',botao_link:'catalogo.html?campanha=demonstracao',produto_ids:[1,2,3],criado_em:'2026-12-01T12:00:00Z'}];
  const ceps={'13720015':['Sao Jose do Rio Pardo','SP'],'13720000':['Sao Jose do Rio Pardo','SP'],'01001000':['Sao Paulo','SP'],'30140071':['Belo Horizonte','MG'],'40020000':['Salvador','BA']};
+ if(window.Street){
+  const extra=Street.fixtures();
+  products.push(...extra.products);
+  variants.push(...extra.variants);
+ }
  const json=(data,status=200,headers={})=>Promise.resolve(new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json',...headers}}));
  const audit={requests:[],blockedWrites:0,externalBlocked:0};
  window.RStreetPreview={fixtureOnly:true,audit};
@@ -40,6 +45,11 @@
   if(![origin,'https://preview.invalid'].includes(u.origin)){audit.externalBlocked++;throw new TypeError('Conexao externa bloqueada na previa.');}
   const p=u.pathname;
   if(p==='/health')return json({status:'ok',app:'R Street Backend'});
+  if(window.Street && ['/rest/v1/produtos','/rest/v1/produto_variantes'].includes(p)){
+   const fresh=Street.fixtures();
+   return filter(p.endsWith('/produtos')?[...products.filter(row=>row.id<1000),...fresh.products]:
+     [...variants.filter(row=>row.produto_id<1000),...fresh.variants],u);
+  }
   if(p==='/rest/v1/produtos')return filter(products,u);
   if(p==='/rest/v1/produto_variantes')return filter(variants,u);
   if(p==='/rest/v1/temas_site')return json(themes);
@@ -68,7 +78,11 @@
   const notice=document.createElement('aside');notice.className='preview-notice';notice.textContent='AMBIENTE PRIVADO DE TESTE - dados ficticios; nenhuma compra sera realizada.';document.body.append(notice);
   if(/checkout\.html$/.test(location.pathname)){
    const button=document.getElementById('btnFinalizar');
-   if(button){button.textContent='Testar finalizacao (sem cobranca)';button.onclick=event=>{event.preventDefault();message('Teste concluido: o pagamento real esta bloqueado. Nenhum pedido, cobranca ou email foi criado.');};}
+   if(button){button.textContent='Testar finalização (sem cobrança)';button.onclick=event=>{
+     event.preventDefault();
+     const recorded=window.Street?.simulate();
+     message((recorded?'Conversão simulada no painel do Studio. ':'')+'Teste concluido: o pagamento real esta bloqueado. Nenhum pedido, cobranca ou email foi criado.');
+   };}
    document.querySelectorAll('input').forEach(input=>input.setAttribute('autocomplete','off'));
   }
  });

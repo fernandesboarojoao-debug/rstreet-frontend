@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta name="robots" content="noindex,nofollow,noarchive">
+<script src="studio-core.js"></script>
 <script src="preview-sandbox.js"></script>
 <link rel="stylesheet" href="preview-sandbox.css">
 <script src="rstreet-checkout-state.js"></script>
@@ -58,7 +59,6 @@
   nav > .btn-back[href="catalogo.html"]:hover { background:var(--gold); color:var(--black); }
   .btn-cart-nav { color:var(--gold); border-color:rgba(200,169,110,0.42); background:rgba(200,169,110,0.06); font-weight:800; gap:9px; }
   .btn-cart-nav:hover { background:var(--gold); color:var(--black); }
-  .nav-cart-icon { font-size:15px; line-height:1; }
   .nav-cart-count { min-width:22px; height:22px; padding:0 6px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; background:var(--gold); color:var(--black); font-size:11px; font-weight:900; letter-spacing:0; }
   .btn-cart-nav:hover .nav-cart-count { background:var(--black); color:var(--gold); }
   .mobile-menu-toggle { display:none; width:42px; height:42px; border:1px solid rgba(200,169,110,0.34); background:transparent; color:var(--gold); border-radius:2px; align-items:center; justify-content:center; font-size:22px; line-height:1; cursor:pointer; }
@@ -192,13 +192,14 @@
   .colors-grid::-webkit-scrollbar { height:5px; }
   .colors-grid::-webkit-scrollbar-thumb { background:rgba(200,169,110,0.45); border-radius:10px; }
   .colors-grid { overscroll-behavior:contain; }
-  .color-btn { width:64px; flex:0 0 64px; scroll-snap-align:start; border:2px solid rgba(255,255,255,0.16); background:var(--gray-800); border-radius:4px; padding:4px; cursor:pointer; transition:all 0.2s; position:relative; color:var(--gray-200); font-family:'Inter',sans-serif; }
+  .color-btn { width:72px; flex:0 0 72px; display:flex; flex-direction:column; align-items:center; scroll-snap-align:start; border:2px solid rgba(255,255,255,0.16); background:var(--gray-800); border-radius:4px; padding:4px; cursor:pointer; transition:all 0.2s; position:relative; color:var(--gray-200); font-family:'Inter',sans-serif; }
   .color-btn:hover { border-color:rgba(200,169,110,0.6); transform:translateY(-1px); }
   .color-btn.selected { border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-bg); color:var(--gold); }
   .color-thumb { width:100%; aspect-ratio:1; border-radius:2px; overflow:hidden; border:1px solid rgba(255,255,255,0.12); display:flex; align-items:center; justify-content:center; background:var(--gray-700); }
   .color-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
   .color-swatch { display:block; width:100%; height:100%; }
-  .color-name { display:block; margin-top:5px; font-size:9px; line-height:1.15; text-transform:uppercase; letter-spacing:.6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .color-name { display:block; width:100%; margin-top:5px; font-size:11px; line-height:1.25; letter-spacing:0; overflow-wrap:anywhere; }
+  .section-label .selected-color-name { color:var(--white); letter-spacing:0; font-size:13px; text-transform:none; overflow-wrap:anywhere; }
   .sizes-grid { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:32px; }
   .size-btn { border:1.5px solid rgba(255,255,255,0.15); background:transparent; color:var(--gray-200); padding:10px 18px; border-radius:2px; font-size:14px; font-weight:600; cursor:pointer; transition:all 0.2s; font-family:'Inter',sans-serif; min-width:52px; text-align:center; }
   .size-btn:hover { border-color:rgba(200,169,110,0.6); color:var(--gold); }
@@ -389,7 +390,10 @@
     .nav-logo { font-size:24px; letter-spacing:4px; flex-shrink:0; }
     .btn-back { right:18px; min-height:38px; padding:8px 10px; font-size:0; }
     .btn-cart-nav .cart-nav-label { display:none; }
-    .btn-cart-nav .nav-cart-icon { font-size:17px; }
+    @media (max-width:359px) {
+      .nav-logo { font-size:20px; letter-spacing:2px; }
+      .btn-cart-nav { padding-inline:6px; gap:5px; right:14px; }
+    }
     .btn-cart-nav .nav-cart-count { font-size:11px; margin-left:0; }
     .breadcrumb { overflow:hidden; white-space:nowrap; }
     .breadcrumb-current { overflow:hidden; text-overflow:ellipsis; }
@@ -407,7 +411,7 @@
     .price-block { padding:14px; margin-bottom:20px; }
     .product-buy-panel { padding:14px; }
     .product-buy-panel-head { flex-direction:column; gap:8px; }
-    .color-btn { width:56px; flex-basis:56px; }
+    .color-btn { width:68px; flex-basis:68px; }
     .product-trust-grid { grid-template-columns:1fr; gap:8px; }
     .product-trust-item { padding:11px; }
     .product-buy-info-row { flex-direction:column; gap:5px; padding:12px; }
@@ -478,7 +482,7 @@
   <button type="button" class="mobile-menu-toggle" onclick="toggleSiteMenu()" aria-label="Abrir menu" aria-expanded="false">☰</button>
   <a href="index.html" class="nav-logo">R<span>.</span>Street</a>
   <a href="catalogo.html" class="btn-back">← Catálogo</a>
-  <a href="carrinho.html" class="btn-back btn-cart-nav" id="navCartBtn" data-cart-drawer-trigger><span class="nav-cart-icon">🛍</span><span class="cart-nav-label">Carrinho</span><span class="nav-cart-count" id="navCartCount" data-cart-count>0</span></a>
+  <a href="carrinho.html" class="btn-back btn-cart-nav" id="navCartBtn" aria-label="Abrir carrinho" data-cart-drawer-trigger><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><span class="cart-nav-label">Carrinho</span><span class="nav-cart-count" id="navCartCount" data-cart-count>0</span></a>
 </nav>
 
 <div class="site-mobile-menu" id="siteMobileMenu" data-nav-drawer role="dialog" aria-modal="true" aria-label="Menu da loja" inert onclick="handleSiteMenuBackdrop(event)">
@@ -585,6 +589,7 @@ let productRequestVersion = 0;
 const productParams = new URLSearchParams(window.location.search);
 const productId = parseInt(productParams.get('id'));
 const requestedColor = productParams.get('cor') || productParams.get('color') || '';
+let initialSize = productParams.get('tamanho') || '';
 
 async function init(retryAttempt = 0) {
   const request = ++productRequestVersion;
@@ -790,9 +795,16 @@ function renderProduct() {
   const variants = getActiveVariants();
   const hasVariants = variants.length > 0;
   if (hasVariants) ensureVariantSelection();
+  if (initialSize) {
+    const size = (hasVariants ? getVariantSizes() : p.tamanhos || []).find(s => sameText(s, initialSize));
+    if (size && (!hasVariants || (sameText(selectedColor, requestedColor) && Number(getVariantFor(selectedColor, size)?.estoque) > 0))) selectedSize = size;
+    initialSize = '';
+  }
+  if (!hasVariants && !p.tamanhos?.includes(selectedSize)) selectedSize = null;
   const colorData = getSelectedColorData();
   const currentStock = getCurrentStock();
-  const addDisabled = hasVariants ? !getSelectedVariant() : currentStock <= 0;
+  const needsSize = !hasVariants && p.tamanhos?.length > 0 && !selectedSize;
+  const addDisabled = hasVariants ? !getSelectedVariant() : currentStock <= 0 || needsSize;
   const qtyMax = addDisabled ? 1 : Math.max(1, currentStock);
   selectedQty = Math.min(Math.max(1, Number(selectedQty) || 1), qtyMax);
   let badge = '';
@@ -837,10 +849,10 @@ function renderProduct() {
     const disabled = !variant || variant.estoque <= 0;
     return `<button class="size-btn ${selectedSize === s ? 'selected' : ''}" onclick="selectSize(${jsStringAttr(s)}, this)" ${disabled ? 'disabled' : ''}>${escapeHtml(s)}</button>`;
   }).join('') : sortSizes(p.tamanhos || []).map(s =>
-    `<button class="size-btn" onclick="selectSize(${jsStringAttr(s)}, this)">${escapeHtml(s)}</button>`).join('');
+    `<button class="size-btn ${selectedSize === s ? 'selected' : ''}" onclick="selectSize(${jsStringAttr(s)}, this)">${escapeHtml(s)}</button>`).join('');
 
   const addText = addDisabled
-    ? (hasVariants ? 'Escolha cor e tamanho' : 'Produto esgotado')
+    ? (currentStock <= 0 ? 'Produto esgotado' : hasVariants ? 'Escolha cor e tamanho' : 'Escolha um tamanho')
     : 'Adicionar ao Carrinho';
 
   document.getElementById('mainContent').innerHTML = `
@@ -858,7 +870,7 @@ function renderProduct() {
           ${badge}
         </div>
         ${thumbs}
-        ${colors ? `<div class="product-mobile-colors"><div class="section-label">Cor</div><div class="colors-grid">${colors}</div></div>` : ''}
+        ${colors ? `<div class="product-mobile-colors"><div class="section-label">Cor: <span class="selected-color-name">${escapeHtml(selectedColor || '')}</span></div><div class="colors-grid">${colors}</div></div>` : ''}
       </div>
       <div class="product-info">
         <div class="product-info-head">
@@ -892,7 +904,7 @@ function renderProduct() {
             </div>
           </div>
 
-        ${colors ? `<div class="product-info-colors"><div class="section-label">Cor</div><div class="colors-grid">${colors}</div></div>` : ''}
+        ${colors ? `<div class="product-info-colors"><div class="section-label">Cor: <span class="selected-color-name">${escapeHtml(selectedColor || '')}</span></div><div class="colors-grid">${colors}</div></div>` : ''}
         ${sizes ? `<div class="size-choice-head"><div class="section-label">Tamanho</div>${renderSizeChartButton(p, 'inline')}</div><div class="sizes-grid">${sizes}</div>` : ''}
 
         <div class="product-qty-row">
@@ -911,8 +923,11 @@ function renderProduct() {
           <button class="btn-wpp" onclick="adicionarCarrinho()" id="btnCarrinho"
             ${addDisabled ? 'disabled' : ''}
             style="background:var(--gold);color:var(--black);border:none;font-size:15px;font-weight:700;letter-spacing:1px;padding:16px 28px;border-radius:3px;cursor:${addDisabled ? 'not-allowed' : 'pointer'};transition:all 0.25s;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;${addDisabled ? 'opacity:0.45;' : ''}">
-            <span style="font-size:20px">🛒</span> ${addText}
+            <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg> ${addText}
           </button>
+          ${Street.config().look&&!Street.config().hidden.includes(product.id)?`
+          <a class="btn-secondary-act" href="studio.html?id=${Number(product.id)}&amp;size=${encodeURIComponent(selectedSize||'')}">Monte seu look</a>
+          ${Street.config().tryOn && product.id>=1000 && product.id!==1003 && product.id!==1004?`<a class="btn-secondary-act" href="studio.html?id=${Number(product.id)}&amp;size=${encodeURIComponent(selectedSize||'')}&amp;try=1">Experimentar virtualmente</a>`:''}`:''}
           <a id="wppBtn" href="${buildWppLink()}" target="_blank" rel="noopener noreferrer" class="btn-wpp">
             <span style="font-size:20px">💬</span> Pedir pelo WhatsApp
           </a>
@@ -946,8 +961,6 @@ function renderProduct() {
       </div>
     </div>`;
 
-  const cartBtn = document.getElementById('btnCarrinho');
-  if (cartBtn) cartBtn.innerHTML = `<span style="font-size:20px">🛒</span> ${addText}`;
   prepareProductVideos(document.getElementById('mainContent'));
   enableWheelScrollForColorRails();
   updateProductSeo(p);
@@ -1332,7 +1345,11 @@ function getColorData(cor) {
 }
 
 function getSelectedColorData() {
-  return getColorData(selectedColor || getVariantColors()[0] || '');
+  const data = getColorData(selectedColor || getVariantColors()[0] || '');
+  const selected = getSelectedVariant();
+  if (!selected) return data;
+  return { ...data, preco: Number(selected.preco ?? product.preco),
+    preco_antigo: Number(selected.preco_antigo ?? product.preco_antigo) || null };
 }
 
 function ensureVariantSelection() {
@@ -1670,6 +1687,10 @@ function adicionarCarrinho() {
   const availableStock = hasVariants ? Number(selectedVariant?.estoque || 0) : Math.max(0, Number(product.estoque) || 0);
   const qtyToAdd = Math.max(1, Math.min(Number(selectedQty) || 1, availableStock));
 
+  if (!hasVariants && product.tamanhos?.length && !product.tamanhos.includes(selectedSize)) {
+    toast('Escolha um tamanho disponível.');
+    return;
+  }
   if (hasVariants && !selectedVariant) {
     toast('Escolha uma cor e um tamanho disponível.');
     return;
@@ -1683,15 +1704,22 @@ function adicionarCarrinho() {
   const colorData = getSelectedColorData();
   const imgs = colorData.imagens;
   const variantId = selectedVariant?.id || null;
+  const alreadyInCart = cart.filter(i => Number(i.id) === Number(product.id) &&
+    Number(i.produto_variante_id || 0) === Number(variantId || 0));
+  if (variantId && alreadyInCart.some(i => !sameText(i.cor, selectedColor) || !sameText(i.tamanho, selectedSize))) {
+    window.RStreetCartDrawer?.open();
+    toast('A variação mudou. Confira o carrinho antes de adicionar.');
+    return;
+  }
+  if (alreadyInCart.reduce((sum, i) => sum + i.qty, 0) + qtyToAdd > availableStock) {
+    toast('Quantidade acima do estoque disponível. Confira as peças já no carrinho.');
+    return;
+  }
   const existing = cart.find(i =>
     i.id === product.id &&
-    (variantId ? i.produto_variante_id === variantId : i.tamanho === (selectedSize || '') && !i.produto_variante_id)
+    (variantId ? Number(i.produto_variante_id) === Number(variantId) : i.tamanho === (selectedSize || '') && !i.produto_variante_id)
   );
   if (existing) {
-    if (existing.qty + qtyToAdd > availableStock) {
-      toast(`Temos apenas ${availableStock} unidade(s) disponível(is).`);
-      return;
-    }
     existing.qty += qtyToAdd;
     existing.estoque = availableStock;
   } else {
@@ -1729,7 +1757,6 @@ function adicionarCarrinho() {
     btn.innerHTML = '<span style="font-size:20px">✅</span> Adicionado!';
     btn.style.background = 'var(--green)';
     setTimeout(() => {
-      btn.innerHTML = '<span style="font-size:20px">🛒</span> Adicionar ao Carrinho';
       renderProduct();
     }, 2000);
   }
@@ -1796,7 +1823,7 @@ function renderInstallmentText(price) {
   const installments = getInstallmentCount(price);
   return installments > 1
     ? `em at\u00e9 ${installments}x sem juros`
-    : '1x sem juros';
+    : 'À vista';
 }
 
 function getPixPrice(value) {

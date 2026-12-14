@@ -1,0 +1,187 @@
+(() => {
+ const {cash,read,write,catalog,config,labels,active}=Street;
+ const $=s=>document.querySelector(s),panel=$('#panel'),modal=$('#sheet');
+ const icons=['ChartNoAxesColumn','Settings','Warehouse','Shirt','Tag','ImagePlus','Clock'];
+ const tabs=['Resumo','Controles','Estoque','Curadoria','Campanhas','Cadastro por foto','Histórico'];
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+ const date=t=>new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+ const day=t=>new Date(t).toLocaleDateString('pt-BR');
+ const check=(name,text,on)=>`<label><input type="checkbox" name="${name}" ${on?'checked':''}>${text}</label>`;
+ const input=(name,text,val='',type='text',props='')=>`<label>${text}<input name="${name}" type="${type}" value="${esc(val)}" ${props}></label>`;
+ const heading=(title,desc)=>`<h1>${title}</h1><p>${desc}</p>`;
+ const button=(label,action,id='')=>`<button type="button" class="small" data-action="${action}" data-id="${id}">${label}</button>`;
+ const submit=label=>`<button class="primary">${label}</button>`;
+ const img=p=>`<span class="thumb"><img src="${p.img}" alt="" loading="lazy"></span>`;
+ const stock=p=>p.variants.reduce((n,v)=>n+v.stock,0);
+ let tab=0,cfg=config(),items=catalog(),today=true,timer;
+ function say(s){
+   clearTimeout(timer);$('#toast').textContent=s;
+   timer=setTimeout(()=>$('#toast').textContent='',3800);
+ }
+ function save(next,reason){
+   if(JSON.stringify(config())!==JSON.stringify(cfg)){show(tab);return say('Outra aba alterou os dados. Revise e tente de novo.');}
+   const history=read('history',[]);
+   write('history',[{at:Date.now(),reason,before:cfg},...history].slice(0,30));
+   write('settings',next);show(tab);say('Alterações salvas neste aparelho.');
+ }
+ function summary(){
+   const events=read('events',[]).filter(e=>!today||day(e.at)===day(Date.now()));
+   const list=type=>events.filter(e=>e.type===type), sales=list('simulated');
+   const revenue=sales.reduce((a,s)=>a+s.value,0),cost=sales.reduce((a,s)=>a+s.cost,0);
+   const n=list('cart').length,fit=list('fit'),low=items.filter(p=>p.variants.some(v=>v.stock<=cfg.low));
+   const incomplete=sales.some(s=>s.cost==null);
+   function rank(rows,key){
+     const grouped=new Map();
+     for(const row of rows)grouped.set(row,(grouped.get(row)||0)+1);
+     const top=[...grouped].sort((a,b)=>b[1]-a[1]).slice(0,5);
+     return top.map(([k,v])=>`<div class="rank"><div class="row"><span>${esc(key(k))}</span><b>${v}</b></div><meter aria-label="${esc(key(k))}" min="0" max="${top[0][1]}" value="${v}"></meter></div>`).join('')||'<p>Sem atividade neste período.</p>';
+   }
+   const name=id=>items.find(p=>p.id===+id)?.name||'Peça';
+   const metrics=[['Looks montados',list('look').length],['Fotos experimentadas',fit.length],['Looks no carrinho',n],
+   ['Vendas simuladas',sales.length],['Receita simulada',cash(revenue)],['Ticket médio',sales.length?cash(Math.round(revenue/sales.length)):'—'],
+   ['Conversão do carrinho',n?(100*list('cart').filter(ev=>sales.some(s=>s.order===ev.at)).length/n).toFixed(1)+'%':'—'],
+   ['Margem bruta simulada',incomplete?'Falta custo':sales.length?cash(revenue-cost):'—'],['Gasto com IA externa','US$ 0,00']];
+   panel.innerHTML=heading('Visão geral','Atividade local · até 500 eventos recentes. Vendas simuladas consideram apenas a última seleção completa por checkout, sem taxas e frete.')+
+     `<div class="row"><button class="small" data-action="period">${today?'Hoje · ver todo o histórico':'Histórico · ver hoje'}</button>${active(cfg)?'<small>Campanha: '+esc(cfg.campaign)+'</small>':''}</div>
+     <h2>Desempenho do Studio</h2><div class="metrics">${metrics.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')}</div>
+     <h2>Peças mais experimentadas</h2>${rank(fit.flatMap(e=>e.ids),name)}
+     <h2>Looks mais montados</h2>${rank(list('look').map(e=>e.ids.join(':')),k=>k.split(':').map(name).join(' + '))}
+     <h2>Reposição · ${low.length} produtos</h2><p>Variações com até ${cfg.low} unidades.</p>
+     ${low.slice(0,5).map(p=>'<div class="line">'+p.name+'<small>'+p.variants.filter(v=>v.stock<=cfg.low).map(v=>v.size+': '+v.stock).join(' · ')+'</small></div>').join('')}
+     ${button('Conferir estoque','inventory')}
+     <h2>Sem venda simulada no período</h2><p>${items.filter(p=>!sales.some(e=>e.ids.includes(p.id))).map(p=>p.name).join(' · ')||'Nenhuma peça'}</p>
+     <h2>Operação local</h2><p>${list('error').length} erro(s) de página detectado(s) neste navegador. Sem envio de registros ou monitoramento em segundo plano.</p>
+     <p>Projeção para ${fit.length} fotos com três peças em FASHN Max Fast 1K: US$ ${(Math.round(fit.length*22.5)/100).toFixed(2)}. Nenhuma chamada realizada.</p>
+     <p>Fidelidade fictícia · ${sales.reduce((n,s)=>n+(s.points||0),0)} pontos simulados. Sem resgate ou valor financeiro.</p>`;
+ }
+ function controls(){
+   panel.innerHTML=heading('Controles','Ajustes válidos só neste navegador, sem alterar a loja oficial.')+
+    `<form class="stack">${check('look','Monte seu look',cfg.look)}${check('tryOn','Provador local',cfg.tryOn)}
+     ${input('limit','Fotos por navegador por dia',cfg.limit,'number','required min="1" max="100"')}
+     ${input('low','Alerta de estoque por tamanho',cfg.low,'number','required min="0" max="100"')}
+     ${submit('Salvar controles')}</form>
+     <h2>Serviços externos</h2><p>Geração realista, WhatsApp automático, sincronização com Clique Fácil e pagamentos estão desligados.</p>`;
+   panel.querySelector('form').onsubmit=e=>{
+     e.preventDefault();const d=new FormData(e.target);
+     save({...cfg,look:d.has('look'),tryOn:d.has('tryOn'),limit:+d.get('limit'),low:+d.get('low')},'Controles e limites');
+   };
+ }
+ function inventory(){
+   panel.innerHTML=heading('Estoque e custos','Saldos de teste por tamanho, compartilhados entre o catálogo fictício e o Studio.')+
+    '<label>Pesquisar<input type="search" id="q" placeholder="Nome, marca ou referência"></label><h2>Produtos participantes</h2>'+
+    items.map(p=>`<div class="line" data-filter="${p.name} ${p.brand} ${p.ref}">${img(p)}<div class="info"><strong>${p.name}</strong><small>${p.ref} · ${p.brand} · ${cash(p.price)}</small></div>
+    <small>${stock(p)} un. · ${cfg.hidden.includes(p.id)?'Fora do Studio':'Participa'}</small>${button('Editar','edit',p.id)}</div>`).join('');
+   $('#q').oninput=e=>panel.querySelectorAll('[data-filter]').forEach(l=>l.hidden=!l.dataset.filter.toLowerCase().includes(e.target.value.toLowerCase()));
+ }
+ function editor(p){
+   const saved=read('suppliers',{})[p.id]||'';
+   modal.innerHTML=`<form><div class="dialog-head row"><h2 id="title">${p.name}</h2>${button('Fechar','close')}</div><div class="pad stack">
+   ${check('enabled','Incluir no Studio',!cfg.hidden.includes(p.id))}${check('prior','Priorizar nas sugestões',cfg.priority.includes(p.id))}
+   ${input('supplier','Fornecedor fictício',saved,'text','maxlength="50"')}
+   ${input('cost','Custo unitário (R$)',cfg.cost[p.id]!=null?cfg.cost[p.id]/100:'','number','min="0" step=".01" max="100000"')}
+   <h3>Saldo por tamanho</h3><div class="split">${p.variants.map(v=>input('stock'+v.variant,v.size,v.stock,'number','required min="0" max="9999"')).join('')}</div>
+   </div><div class="dialog-foot">${submit('Salvar peça')}</div></form>`;
+   modal.showModal();
+   modal.querySelector('form').onsubmit=e=>{
+     e.preventDefault();const d=new FormData(e.target),next=structuredClone(cfg);
+     next.hidden=cfg.hidden.filter(id=>id!==p.id);next.priority=cfg.priority.filter(id=>id!==p.id);
+     if(!d.has('enabled'))next.hidden.push(p.id);if(d.has('prior'))next.priority.push(p.id);
+     if(!d.get('cost'))delete next.cost[p.id];else next.cost[p.id]=Math.round(+d.get('cost')*100);
+     for(const v of p.variants)next.stock[v.variant]=Number(d.get('stock'+v.variant));
+     write('suppliers',{...read('suppliers',{}),[p.id]:d.get('supplier')});
+     modal.close();save(next,'Estoque e participação · '+p.name);
+   };
+ }
+ function manual(){
+   const group=i=>items.filter(p=>p.slot===i&&!cfg.hidden.includes(p.id)&&stock(p));
+   panel.innerHTML=heading('Curadoria','Combine três peças. A seleção ganha prioridade quando houver tamanho, saldo e orçamento suficientes.')+
+    `<form class="stack">${labels.slice(0,3).map((name,i)=>`<label>${name}<select name="piece" required>${group(i).map(p=>`<option value="${p.id}">${p.name} · ${p.color}</option>`).join('')}</select></label>`).join('')}
+    ${submit('Criar combinação')}</form><h2>Looks da equipe</h2>`+
+    (cfg.manual.map((ids,i)=>`<div class="line"><span>${ids.map(id=>items.find(p=>p.id===id)?.name).join(' + ')}</span>${button('Excluir','drop',i)}</div>`).join('')||'<p>Nenhuma seleção manual.</p>');
+   panel.querySelector('form').onsubmit=e=>{
+     e.preventDefault();const ids=new FormData(e.target).getAll('piece').map(Number);
+     if(cfg.manual.some(l=>String(l)===String(ids)))return say('Este look já existe.');
+     save({...cfg,manual:[ids,...cfg.manual]},'Nova combinação');
+   };
+ }
+ function campaigns(){
+   panel.innerHTML=heading('Campanha programada','Datas no horário deste dispositivo. Preços recalculados ao consultar o catálogo e conferir o carrinho.')+
+   `<form class="stack">${input('campaign','Nome',cfg.campaign,'text','required maxlength="50"')}
+   <div class="grid">${input('start','Início',cfg.start,'datetime-local','required')}${input('end','Fim',cfg.end,'datetime-local','required')}</div>
+   ${input('discount','Desconto (%)',cfg.discount||10,'number','min="1" max="80" required')}
+   <h3>Peças em oferta</h3><div class="grid">${items.map(p=>check(String(p.id),p.name,cfg.promo.includes(p.id))).join('')}</div>
+   ${submit('Programar campanha')}${cfg.campaign?button('Encerrar campanha','stop'):''}</form>`;
+   panel.querySelector('form').onsubmit=e=>{
+     e.preventDefault();const d=new FormData(e.target),promo=items.filter(p=>d.has(String(p.id))).map(p=>p.id);
+     if(!promo.length||!d.get('campaign').trim()||d.get('start')>=d.get('end'))return say('Confira o nome, as datas e as peças.');
+     save({...cfg,campaign:d.get('campaign').trim(),start:d.get('start'),end:d.get('end'),discount:+d.get('discount'),promo},'Campanha programada');
+   };
+ }
+ // Nearest reference by foreground color and silhouette. A suggestion, never a published SKU.
+ async function signature(file){
+   const bmp=await createImageBitmap(file),c=document.createElement('canvas');c.width=c.height=36;
+   const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,36,36);ctx.drawImage(bmp,0,0,36,36);bmp.close();
+   const a=ctx.getImageData(0,0,36,36).data,vector=[0,0,0,...Array(36).fill(0)];let n=0;
+   for(let i=0;i<a.length;i+=4){
+     if(Math.abs(a[i]-a[0])+Math.abs(a[i+1]-a[1])+Math.abs(a[i+2]-a[2])<32)continue;
+     for(let j=0;j<3;j++)vector[j]+=a[i+j];
+     vector[3+Math.floor(i/144)]+=5;n++;
+   }
+   for(let j=0;j<3;j++)vector[j]/=n||1;
+   return vector;
+ }
+ let samples;
+ function drafts(){
+   panel.innerHTML=heading('Cadastro por foto','Comparação local com 16 referências. Use apenas fotos de peças isoladas. A imagem não fica salva e o rascunho não é publicado.')+
+   `<label>Foto da peça<input type="file" id="upload" accept="image/png,image/jpeg,image/webp"></label>
+    <div id="draft" aria-live="polite"></div><h2>Rascunhos locais</h2>`+
+    read('drafts',[]).map((d,i)=>`<div class="line"><div class="info"><strong>${esc(d.name)}</strong><small>${esc(d.color)} · ${esc(d.category)} · ${esc(d.description)}</small></div>${button('Excluir','remove',i)}</div>`).join('');
+   $('#upload').onchange=async e=>{
+     const file=e.target.files[0],target=$('#draft');
+     if(!file||file.size>10485760||!/^image\/(jpeg|png|webp)$/.test(file.type))return say('Use JPG, PNG ou WebP de até 10 MB.');
+     target.textContent='Analisando cor e silhueta…';e.target.disabled=true;
+     try{
+       const vec=await signature(file);
+       if(!samples){
+         samples=[];
+         for(const p of items)samples.push({p,s:await signature(await (await fetch(p.img)).blob())});
+       }
+       const best=samples.map(({p,s})=>({p,d:s.reduce((a,v,i)=>a+(vec[i]-v)**2,0)})).sort((a,b)=>a.d-b.d)[0].p;
+       if(!target.isConnected)return;
+       target.innerHTML=`<form class="stack"><img alt="Foto selecionada" id="draftpic">
+       <small>Sugestão por semelhança visual. Confira antes de salvar.</small>
+       ${input('name','Nome',labels[best.slot]+' '+best.color,'text','required maxlength="80"')}${input('color','Cor',best.color,'text','required maxlength="30"')}
+       ${input('category','Categoria',labels[best.slot],'text','required maxlength="40"')}
+       ${input('description','Descrição',labels[best.slot]+' em tom '+best.color.toLowerCase()+'. Confira as medidas antes de escolher o tamanho.','text','maxlength="250"')}
+       ${submit('Salvar rascunho')}</form>`;
+       const url=URL.createObjectURL(file);$('#draftpic').onload=()=>URL.revokeObjectURL(url);$('#draftpic').src=url;
+       target.querySelector('form').onsubmit=ev=>{
+         ev.preventDefault();write('drafts',[Object.fromEntries(new FormData(ev.target)),...read('drafts',[])].slice(0,30));drafts();
+       };
+     }catch{samples=null;target.textContent='Não foi possível interpretar a imagem.';}finally{e.target.disabled=false;}
+   };
+ }
+ function history(){
+   panel.innerHTML=heading('Histórico','Últimas 30 alterações de configurações neste navegador. Não inclui fotos, contatos ou clientes.')+
+    read('history',[]).map((v,i)=>`<div class="line"><span>${esc(v.reason)}</span><small>${date(v.at)}</small>${i?'':button('Desfazer configuração','undo')}</div>`).join('');
+ }
+ function show(i){
+   tab=i;cfg=config();items=catalog();
+   $('#tabs').innerHTML=tabs.map((t,k)=>`<button data-action="tab" data-id="${k}" aria-pressed="${k===i}"><svg aria-hidden="true"><use href="studio-icons.svg#${icons[k]}"/></svg>${t}</button>`).join('');
+   [summary,controls,inventory,manual,campaigns,drafts,history][tab]();
+ }
+ document.addEventListener('click',e=>{
+   const btn=e.target.closest('[data-action]');if(!btn)return;
+   const a=btn.dataset.action,id=Number(btn.dataset.id);
+   if(a==='tab'){show(id);$('#tabs [aria-pressed=true]').focus({preventScroll:true});}
+   if(a==='period'){today=!today;summary();}
+   if(a==='inventory')show(2);
+   if(a==='edit')editor(items.find(p=>p.id===id));
+   if(a==='close')modal.close();
+   if(a==='stop')save({...cfg,campaign:'',promo:[],discount:0,start:'',end:''},'Campanha encerrada');
+   if(a==='drop')save({...cfg,manual:cfg.manual.filter((l,i)=>i!==id)},'Combinação removida');
+   if(a==='remove'){write('drafts',read('drafts',[]).filter((d,i)=>i!==id));drafts();}
+   if(a==='undo')save(read('history',[])[0].before,'Configuração restaurada');
+ });
+ show(0);
+})();
