@@ -34,6 +34,12 @@ window.RStreetTrack=new Proxy({}, {get:()=>()=>{}});
           width: 54px;
         }
       }
+      @media (min-width:901px) {
+        nav .rstreet-whatsapp-float { position:static; flex:0 0 40px; width:40px; }
+      }
+      @media (max-width:520px) {
+        nav#navbar .rstreet-whatsapp-float { left:auto; right:18px; width:36px; }
+      }
       @media (max-width:900px) {
         nav .rstreet-whatsapp-float {
           position:absolute; left:68px; right:auto; top:50%; bottom:auto;
@@ -56,12 +62,16 @@ window.RStreetTrack=new Proxy({}, {get:()=>()=>{}});
     link.rel = 'noopener';
     link.setAttribute('aria-label', 'Falar com a R Street no WhatsApp');
     link.innerHTML = '<img class="rstreet-whatsapp-float-img" src="whatsapp-floating.webp" alt="">';
-    const nav = document.querySelector('#navCartBtn')?.closest('nav');
+    const cart = document.getElementById('navCartBtn');
+    const nav = cart?.closest('nav') || document.querySelector('nav#navbar');
     const compact = window.matchMedia('(max-width:900px)');
-    const place = () => (nav && compact.matches ? nav : document.body).appendChild(link);
+    const narrowProduct = window.matchMedia('(max-width:1360px)');
+    const place = () => {
+      const useHeader = nav && (!cart || compact.matches || (cart.classList.contains('btn-cart-nav') && narrowProduct.matches));
+      (useHeader ? nav : document.body).appendChild(link);
+    };
     place();
-    if (nav) compact.addEventListener('change', place);
+    if (cart && nav) [compact,narrowProduct].forEach(query => query.addEventListener('change', place));
   }
 
-
-document.addEventListener('DOMContentLoaded',addWhatsAppFloatingButton);
+document.addEventListener('DOMContentLoaded', addWhatsAppFloatingButton);

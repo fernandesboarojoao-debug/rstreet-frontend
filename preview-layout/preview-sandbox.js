@@ -2,13 +2,34 @@
  'use strict';
  const nativeFetch=window.fetch.bind(window),origin=location.origin;
  const brands=['Acostamento','Aeropostale','TXC','Ogochi','Freeway','Nike','VLCS','Ogochi'];
- const names=['Camiseta basica de demonstracao','Camiseta casual de demonstracao','Camisa de demonstracao','Calca de demonstracao','Tenis de demonstracao','Camiseta esportiva de demonstracao','Camiseta urbana de demonstracao','Carteira de demonstracao'];
- const categories=['Camiseta','Camiseta','Camisa','Calca','Tenis','Camiseta','Camiseta','Acessorio'];
- const prices=[79.9,119.9,159.9,199.9,269.9,319.9,159.9,99.9];
- const image=i=>origin+(i%2?'/preview-shirt-alt.jpg':'/preview-shirt.jpg');
- const products=brands.map((marca,i)=>({id:i+1,ativo:true,nome:names[i],marca,categoria:categories[i],preco:prices[i],preco_antigo:i%3===1?prices[i]+40:null,estoque:8,tamanhos:['M','G'],referencia:'DEMO-'+String(i+1).padStart(3,'0'),imagem_url:image(i),imagens:[image(i),image(i+1)],descricao:'Produto ficticio para testar o layout. Imagens ilustrativas; nao representa o estoque ou uma oferta real da loja.',especificacoes_tecnicas:'Dados de demonstracao para conferir a apresentacao das informacoes.',dicas_conservacao:'Informacao ilustrativa do ambiente de teste.',destaque_catalogo:i<4,criado_em:'2026-12-01T12:00:00Z'}));
- const variants=products.flatMap((p,i)=>['Preto','Vinho','Marinho'].flatMap((cor,c)=>['M','G'].map((tamanho,s)=>({id:p.id*100+c*10+s+1,produto_id:p.id,ativo:true,cor,tamanho,estoque:c===2?0:c===0?(s?1:3):2,preco:p.preco,imagem_url:image(i+c),imagens:[image(i+c),image(i+c+1)],ordem:c,cor_hex:['#111111','#702233','#182c53'][c]}))));
- const themes=[{id:1,nome:'Colecao demonstracao',titulo:'Vitrine de teste',texto:'Campanha ficticia para conferir imagens, navegacao e produtos.',slug:'demonstracao',status:'ativo',local_exibicao:'ambos',cor_destaque:'#c8a96e',banner_url:origin+'/hero-primavera.png',banner_desktop_url:origin+'/hero-primavera.png',banner_mobile_url:origin+'/hero-primavera.png',botao_texto:'Ver campanha',botao_link:'catalogo.html?campanha=demonstracao',produto_ids:[1,2,3],criado_em:'2026-12-01T12:00:00Z'}];
+ // Product, variant and photo stay together, including in the home and campaign links.
+ const photos = n => origin+'/garment'+n+(n<5?'.jpg':'.webp');
+ const shirts=['M','G'];
+ const selection=[
+   ['Camiseta básica','Camiseta',79.9,shirts,[['Preto',44],['Vinho',43],['Marinho',41]]],
+   ['Camiseta casual','Camiseta',119.9,shirts,[['Branco','preview-shirt.jpg'],['Preto','preview-shirt-alt.jpg']]],
+   ['Camiseta urbana','Camiseta',159.9,shirts,[['Sálvia',21]]],
+   ['Calça de sarja','Calça',199.9,['40','42'],[['Areia',39],['Preto',37]]],
+   ['Tênis casual Freeway','Tênis',269.9,['39','40','41'],[['Preto',1],['Cinza',0],['Creme',2]]],
+   ['Camiseta esportiva','Camiseta',319.9,shirts,[['Marinho',28]]],
+   ['Camiseta regular','Camiseta',159.9,shirts,[['Verde oliva',38]]],
+   ['Carteira de couro','Carteira',99.9,['UN'],[['Preto',3],['Café',4]]]
+ ];
+ const products=[],variants=[];
+ selection.forEach(([nome,categoria,preco,tamanhos,colors],i)=>{
+   const id=i+1,preco_antigo=i%3===1?preco+40:null;
+   const options=colors.flatMap(([cor,photo],c)=>tamanhos.map((tamanho,s)=>{
+     const url=typeof photo==='number'?photos(photo):origin+'/'+photo;
+     return {id:id*100+c*10+s+1,produto_id:id,ativo:true,cor,tamanho,
+       estoque:i===0&&c===2?0:c===0?(s?1:3):2,preco,preco_antigo,imagem_url:url,imagens:[url],ordem:c};
+   }));
+   variants.push(...options);
+   products.push({id,ativo:true,nome,marca:brands[i],categoria,preco,preco_antigo,
+     estoque:options.reduce((sum,v)=>sum+v.estoque,0),tamanhos,referencia:'DEMO-'+String(id).padStart(3,'0'),
+     imagem_url:options[0].imagem_url,imagens:options[0].imagens,descricao:'Produto fictício da prévia. Imagem e estoque ilustrativos.',
+     destaque_catalogo:[1,3,4,5,6,8].includes(id),criado_em:'2026-12-01T12:00:00Z'});
+ });
+ const themes=[{id:1,nome:'Seleção R Street',titulo:'Tênis e acessórios',texto:'Tons neutros para completar o look.',slug:'demonstracao',status:'ativo',local_exibicao:'ambos',cor_destaque:'#c8a96e',banner_url:origin+'/destaque-1.png',botao_texto:'Ver campanha',botao_link:'catalogo.html?campanha=demonstracao',produto_ids:[5,8,1000],criado_em:'2026-12-01T12:00:00Z'}];
  const ceps={'13720015':['Sao Jose do Rio Pardo','SP'],'13720000':['Sao Jose do Rio Pardo','SP'],'01001000':['Sao Paulo','SP'],'30140071':['Belo Horizonte','MG'],'40020000':['Salvador','BA']};
  if(window.Street){
   const extra=Street.fixtures();
@@ -53,11 +74,15 @@
   if(p==='/rest/v1/produtos')return filter(products,u);
   if(p==='/rest/v1/produto_variantes')return filter(variants,u);
   if(p==='/rest/v1/temas_site')return json(themes);
-  if(p==='/rest/v1/home_destaques')return json([{id:1,ativo:true,titulo:'Novidades de demonstracao',descricao:'Vitrine ficticia',imagem_url:image(0),imagens:[image(0)],link:'catalogo.html?novos=1'}]);
+  if(p==='/rest/v1/home_destaques')return json([1,4,5].map(id=>{
+    const product=products.find(p=>p.id===id);
+    return {id,ativo:true,titulo:product.nome,marca:product.marca,link_url:'produto.html?id='+id,
+      midias:[...new Set(variants.filter(v=>v.produto_id===id&&v.estoque>0).map(v=>v.imagem_url))].map(url=>({url,tipo:'image'}))};
+  }));
   if(p.startsWith('/rest/'))return json([]);
   if(p==='/api/public-config')return json({gaMeasurementId:'',metaPixelId:''});
-  if(p==='/api/engajamento/vitrines')return json({mais_vendidos:[1,2,4]});
-  if(/^\/api\/engajamento\/avaliacoes\/produto\/\d+$/.test(p))return json({avaliacoes:[{id:1,nota:5,nome_cliente:'Cliente ficticio',comentario:'Avaliacao ficticia, apenas para testar a apresentacao desta secao.',criado_em:'2026-12-01T12:00:00Z'}],total:1,media:5});
+  if(p==='/api/engajamento/vitrines')return json({mais_vendidos:[7,4,8,2]});
+  if(/^\/api\/engajamento\/avaliacoes\/produto\/\d+$/.test(p))return json({avaliacoes:[{id:1,nota:5,nome_cliente:'Cliente fictício',comentario:'Avaliação fictícia da prévia.',criado_em:'2026-12-01T12:00:00Z'}],total:1,media:5});
   if(p.startsWith('/api/'))return json({erro:'Disponivel apenas em simulacao nesta previa.'},403);
   const cep=p.match(/^\/ws\/(\d{8})\/json\/$/);
   if(cep){const city=ceps[cep[1]];return json(city?{cep:cep[1],localidade:city[0],uf:city[1],logradouro:'Rua de demonstracao',bairro:'Centro'}:{erro:true});}
@@ -75,7 +100,13 @@
   if(u.origin!==origin){event.preventDefault();event.stopImmediatePropagation();message('Contato, compartilhamento e links externos estao desativados no teste.');}
  },true);
  document.addEventListener('DOMContentLoaded',()=>{
-  const notice=document.createElement('aside');notice.className='preview-notice';notice.textContent='AMBIENTE PRIVADO DE TESTE - dados ficticios; nenhuma compra sera realizada.';document.body.append(notice);
+  const notice=document.createElement('aside');notice.className='preview-notice';notice.textContent='Prévia privada · Dados fictícios · Sem compras reais';
+  const catalog=document.querySelector('.catalog-topbar');
+  const home=document.querySelector('.hero');
+  if(catalog)catalog.after(notice);
+  else if(home)home.before(notice);
+  else if(document.querySelector('body > nav')) document.querySelector('body > nav').after(notice);
+  else document.body.prepend(notice);
   if(/checkout\.html$/.test(location.pathname)){
    const button=document.getElementById('btnFinalizar');
    if(button){button.textContent='Testar finalização (sem cobrança)';button.onclick=event=>{

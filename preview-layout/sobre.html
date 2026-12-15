@@ -554,15 +554,15 @@
     padding: 54px 60px 36px;
     border-bottom: 1px solid rgba(255,255,255,0.06);
   }
-  .shop-path-wrap { max-width: 1180px; margin: 0 auto; }
+  .shop-path-wrap { margin: 0 auto; }
   .shop-path-copy { display:flex; align-items:flex-end; justify-content:space-between; gap:28px; padding:0 0 18px; margin-bottom:14px; border-bottom:1px solid rgba(200,169,110,0.18); }
   .shop-path-title { font-family: 'Bebas Neue', sans-serif; font-size: 42px; line-height: 1; margin-top: 8px; }
   .shop-path-text { color: var(--gray-400); font-size: 14px; line-height: 1.7; max-width:440px; }
   .shop-path-hint { color:var(--gold); font-size:10px; letter-spacing:2px; text-transform:uppercase; font-weight:900; white-space:nowrap; }
   .shop-path-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .shop-path-card { min-height: 112px; border: 1px solid rgba(255,255,255,0.08); background: var(--gray-900); color: var(--white); text-decoration: none; padding: 16px; border-radius: 4px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; transition: border-color 0.25s, transform 0.25s; }
+  .shop-path-card { min-height: 92px; border: 1px solid rgba(255,255,255,0.08); background: var(--gray-900); color: var(--white); text-decoration: none; padding: 16px; border-radius: 4px; display: flex; flex-direction: column; justify-content:center; gap:8px; position: relative; overflow: hidden; transition: border-color 0.25s, transform 0.25s; }
   .shop-path-card:hover { border-color: rgba(200,169,110,0.55); transform: translateY(-2px); }
-  .shop-path-card::after { content: ''; position: absolute; right: -28px; bottom: -32px; width: 92px; height: 92px; border-radius: 50%; border: 1px solid rgba(200,169,110,0.16); }
+  .shop-path-card::after { content: '›'; position: absolute; right: 14px; top: 12px; font-size: 24px; color:var(--gold); }
   .shop-path-kicker { color: var(--gold); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; font-weight: 900; position: relative; z-index: 1; }
   .shop-path-name { font-family: 'Bebas Neue', sans-serif; font-size: 28px; line-height: 1; letter-spacing: .5px; position: relative; z-index: 1; }
   .shop-path-note { color: var(--gray-400); font-size: 11px; line-height: 1.35; position: relative; z-index: 1; }
@@ -591,10 +591,11 @@
   }
   .brands-grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(7,minmax(0,1fr));
     gap: 12px;
   }
   .brand-card {
+    container-type:inline-size;
     background: #fff;
     min-height: 92px;
     display: flex;
@@ -609,9 +610,9 @@
     transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   }
   .brand-card:hover { transform: translateY(-2px); border-color: rgba(200,169,110,0.45); box-shadow: 0 12px 34px rgba(0,0,0,0.22); }
-  .brand-card img { display:block; width:100%; height:70px; object-fit:contain; }
+  .brand-card img { display:block; width:100%; height:min(46px,24cqw); object-fit:cover; }
   .brand-card.is-vlcs { background:#fff; }
-  .brand-card.is-vlcs img { width:180px; max-width:100%; height:54px; filter:brightness(0); }
+  .brand-card.is-vlcs img { width:80%; height:min(46px,24cqw); object-fit:contain; filter:brightness(0); }
   .brand-card:focus-visible { outline:2px solid var(--gold); outline-offset:4px; }
 
   /* ── ABOUT ── */
@@ -624,6 +625,7 @@
   }
   .about-visual {
     position: relative;
+    width: 100%;
     height: 600px;
   }
   .about-img-main {
@@ -717,10 +719,13 @@
   }
   .highlights-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit,minmax(min(29%,350px),1fr));
     gap: 24px;
   }
   .highlight-card {
+    min-width:0;
+    display:flex;
+    flex-direction:column;
     background: var(--gray-800);
     position: relative;
     overflow: hidden;
@@ -734,11 +739,10 @@
     box-shadow: 0 20px 60px rgba(0,0,0,0.5);
   }
   .highlight-img {
-    height: 320px;
+    aspect-ratio: 1;
     background-size: cover;
     background-position: center;
     transition: transform 0.6s ease;
-    filter: brightness(0.85);
     overflow: hidden;
     display: block;
     background-color: var(--gray-900);
@@ -746,8 +750,8 @@
   .highlight-img img, .highlight-img video {
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: center 42%;
+    object-fit: contain;
+    background:#f7f7f7;
     display: block;
   }
   .highlight-media-arrow {
@@ -782,6 +786,10 @@
     filter: brightness(1);
   }
   .highlight-body {
+    display:flex;
+    flex-direction:column;
+    flex:1;
+    overflow-wrap:anywhere;
     padding: 20px 24px 24px;
   }
   .highlight-brand {
@@ -799,6 +807,7 @@
     margin-bottom: 12px;
   }
   .highlight-footer {
+    margin-top:auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -1275,7 +1284,6 @@
       flex: 0 0 230px;
       scroll-snap-align: start;
     }
-    .highlight-img { height: 170px; }
     .highlight-body { padding: 14px 16px 16px; }
     .highlight-brand { font-size: 9px; letter-spacing: 2px; }
     .highlight-name { font-size: 16px; margin-bottom: 10px; }
@@ -1330,7 +1338,6 @@
     .brand-card { min-height: 62px; padding: 7px 10px; }
     .highlights-header { margin-bottom: 36px; }
     .highlight-card { flex-basis: 188px; }
-    .highlight-img { height: 132px; }
     .highlight-body { padding: 12px; }
     .highlight-brand { font-size: 8px; letter-spacing: 1.8px; margin-bottom: 4px; }
     .highlight-name { font-size: 14px; margin-bottom: 8px; }
@@ -1395,14 +1402,88 @@
   .hero.is-campaign .hero-bg { display:none; }
   .hero-campaign-media { display:block; grid-area:1 / 1; align-self:center; }
   .hero-campaign-media img { display:block; width:100%; height:auto; object-fit:contain; }
-  .hero.is-campaign .hero-overlay { top:80px; background:linear-gradient(90deg,rgba(8,8,8,.86),rgba(8,8,8,.56) 36%,rgba(8,8,8,.04) 74%,rgba(8,8,8,.46)); }
-  .hero.is-campaign .hero-content { grid-area:1 / 1; max-width:min(78%,900px); padding-block:28px; }
-  .hero.is-campaign .hero-title { font-size:76px; margin-bottom:18px; }
+  .hero.is-campaign .hero-overlay,.hero.is-campaign .hero-lines,.hero.is-campaign .hero-stats { display:none; }
+  .hero.is-campaign .hero-content { max-width:100%; min-width:0; padding-block:32px; overflow-wrap:anywhere; }
+  .hero.is-campaign .hero-title { font-size:60px; margin-bottom:14px; }
   .hero.is-campaign .hero-title span { display:inline; }
   .hero.is-campaign .hero-title span + span::before { content:' '; }
   .hero.is-campaign .hero-desc { margin-bottom:24px; }
-  .hero.is-campaign .hero-stats { bottom:28px; gap:18px; }
   .hero.is-campaign .hero-scroll { display:none; }
+  .hero.is-campaign .hero-buttons { flex-wrap:wrap; }
+  .hero.is-campaign .hero-buttons a { white-space:normal; max-width:100%; }
+  .hero.is-campaign .hero-campaign-media img { max-height:65svh; }
+  @media(min-width:901px) {
+    .hero.is-campaign.is-portrait { grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); }
+    .hero.is-campaign.is-portrait .hero-campaign-media { grid-area:1 / 2; }
+    .hero.is-campaign.is-portrait .hero-campaign-media img { max-height:72svh; }
+    .hero.is-campaign.is-portrait .hero-content { grid-area:1 / 1; padding-right:24px; }
+    .hero.is-campaign:not(.is-portrait) .hero-content { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 24px; }
+    .hero.is-campaign:not(.is-portrait) .hero-content > * { grid-column:1; margin:0; }
+    .hero.is-campaign:not(.is-portrait) .hero-content .hero-buttons { grid-area:1 / 2 / 4; align-self:center; }
+    .hero.is-campaign:not(.is-portrait) .hero-title { font-size:46px; }
+    .highlights-grid .highlight-card:only-child { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; }
+    .highlights-grid .highlight-card:only-child .highlight-img { max-height:420px; aspect-ratio:auto; height:360px; }
+    .highlights-grid .highlight-card:only-child .next { right:calc(50% + 8px); }
+    .highlights-grid .highlight-card:only-child .highlight-name { font-size:26px; }
+  }
+  .highlight-img { display:block; width:100%; }
+  .highlight-badge { pointer-events:none; }
+  .highlight-media-arrow { width:36px; height:40px; font-size:22px; }
+  .highlight-cta { min-height:38px; display:inline-flex; align-items:center; }
+  .highlight-card:focus-within,.shop-path-card:focus-visible { outline:2px solid var(--gold); outline-offset:-2px; }
+  .shop-path-hint { text-underline-offset:5px; }
+  .shop-path-card { min-width:0; }
+  .shop-path-kicker { display:none; }
+  .shop-path-card .shop-path-name { padding-right:16px; }
+  .brands-header,.highlights-section .highlights-header { margin-bottom:28px; gap:16px; }
+  .brands-section,.about-section,.highlights-section,.reviews-section,.experience-strip { padding-block:72px; }
+  .brands-grid .brand-card { min-height:78px; padding-inline:10px; }
+  .hero.is-campaign .hero-eyebrow span { white-space:normal; }
+  section[id],#contato { scroll-margin-top:80px; }
+  .nav-cta { white-space:nowrap; display:inline-flex; }
+  .nav-links { align-items:center; }
+  @media(min-width:901px) and (max-width:1120px) {
+    nav,nav.scrolled { padding-inline:24px; }
+    .nav-links { gap:20px; }
+    .nav-links a { letter-spacing:0; }
+    .about-section { gap:44px; }
+    .about-visual { height:460px; }
+    .hero.is-campaign:not(.is-portrait) .hero-buttons { flex-direction:column; }
+  }
+  @media(max-width:1200px) {
+    .brands-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  }
+  @media(max-width:900px) {
+    .hero.is-campaign { padding-top:70px; }
+    .brands-section,.about-section,.highlights-section,.reviews-section,.experience-strip { padding-block:44px; }
+    .brands-header .section-title,.highlights-header .section-title,.about-section .section-title,.reviews-section .section-title { font-size:40px; }
+    .hero.is-campaign .hero-content { padding:24px; }
+    .hero.is-campaign .hero-campaign-media img { max-height:54svh; }
+    .shop-path-grid,.highlights-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; padding:0; overflow:visible; contain:none; }
+    .highlights-grid { grid-template-columns:repeat(auto-fit,minmax(28%,1fr)); }
+    .highlight-card:only-child .highlight-img { max-height:350px; }
+    .about-section { gap:40px; }
+    .about-visual { max-width:540px; margin-inline:auto; }
+    .brand-card { min-height:68px; }
+  }
+  @media(max-width:650px) {
+    .brands-grid .brand-card { min-height:62px; }
+    .shop-path-grid,.brands-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .shop-path-card { min-height:66px; justify-content:center; padding:12px; }
+    .shop-path-name { font-size:23px; }
+    .shop-path-note,.shop-path-hint { display:none; }
+    .brand-card:last-child { grid-column:1/-1; }
+    .brand-card.is-vlcs img { height:34px; }
+    .highlights-grid { grid-template-columns:1fr; gap:16px; }
+    .highlight-card .highlight-img { max-height:340px; }
+    .highlight-body { padding:16px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; }
+    .highlight-brand,.highlight-name { grid-column:1; margin:0; }
+    .highlight-name { font-size:16px; }
+    .highlight-footer { grid-area:1 / 2 / 3; margin:auto; }
+    .highlight-media-arrow { top:40%; }
+    .highlights-section .highlights-header { gap:16px; margin-bottom:20px; }
+    .hero.is-campaign .hero-buttons { gap:10px; }
+  }
   @media(min-width:701px) and (max-width:1000px) {
     .hero-title { font-size:72px; }
   }
@@ -1418,7 +1499,6 @@
     .hero.is-campaign .hero-title { font-size:44px; }
     .hero.is-campaign .hero-eyebrow { margin-bottom:12px; }
     .hero-scroll { display:none; }
-    .brand-card img { height:48px; }
   }
   @media(prefers-reduced-motion:reduce) {
     html { scroll-behavior:auto; }
@@ -1535,8 +1615,7 @@
         <div class="shop-path-title">Encontre seu estilo</div>
       </div>
       <div>
-        <p class="shop-path-text">Escolha uma vitrine abaixo para ir direto ao que procura, sem precisar abrir o catálogo inteiro.</p>
-        <span class="shop-path-hint">Opções clicáveis abaixo</span>
+        <a class="shop-path-hint" href="catalogo.html">Catálogo completo</a>
       </div>
     </div>
     <div class="shop-path-grid reveal">
@@ -1683,7 +1762,7 @@
       <div class="highlight-badge">Novo</div>
       <div class="highlight-body">
         <div class="highlight-brand">Freeway</div>
-        <div class="highlight-name">Tennis FreeWay</div>
+        <div class="highlight-name">Tênis Freeway</div>
         <div class="highlight-footer">
         
           <a href="catalogo.html" class="highlight-cta">Ver Mais</a>
@@ -1819,8 +1898,7 @@
       </a>
     </div>
   </div>
-  <div class="location-map">
-    
+  <div class="location-map" style="background:url('hero-catalogo-pc.webp') center/cover no-repeat" role="img" aria-label="Fachada da R Street">
   </div>
 </div>
 
@@ -1938,6 +2016,13 @@
         tipo: item.midia_tipo === 'video' || isVideoMedia(item.midia_url) ? 'video' : 'image'
       });
     }
+    if (!medias.some(media => media.url)) {
+      const legacy = Array.isArray(item?.imagens) ? item.imagens : [];
+      for (const value of new Set([item?.imagem_url, ...legacy])) {
+        const url = safeSiteUrl(typeof value === 'string' ? value : value?.url);
+        if (url) medias.push({ url, tipo: isVideoMedia(url) ? 'video' : 'image' });
+      }
+    }
     return medias.filter(media => media.url);
   }
 
@@ -1983,7 +2068,8 @@
     const desktopBanner = safeSiteUrl(theme.banner_desktop_url) || safeSiteUrl(theme.banner_url);
     const mobileBanner = safeSiteUrl(theme.banner_mobile_url);
     if (hero && media && image && mobile && (desktopBanner || mobileBanner)) {
-      image.onerror = () => { media.hidden = true; hero.classList.remove('is-campaign'); };
+      image.onload = () => hero.classList.toggle('is-portrait', image.naturalWidth < 1.65 * image.naturalHeight);
+      image.onerror = () => { media.hidden = true; hero.classList.remove('is-campaign'); hero.classList.remove('is-portrait'); };
       mobile.srcset = mobileBanner || desktopBanner;
       image.src = desktopBanner || mobileBanner;
       image.alt = theme.nome || theme.titulo || 'Campanha R Street';
@@ -2033,10 +2119,9 @@
   }
 
   function renderHighlightCard(item, index) {
-    const link = escapeAttr(safeHighlightLink(item.link_url));
+    const link = escapeAttr(safeHighlightLink(item.link_url || item.link));
     const title = escapeHtml(item.titulo || '');
     const brand = escapeHtml(item.marca || '');
-    const delay = index ? ` style="transition-delay: ${index / 10}s"` : '';
     const medias = getHighlightMediaList(item);
     const mediaHtml = renderHighlightMedia(item, medias[0], 0);
     const arrows = medias.length > 1
@@ -2045,7 +2130,7 @@
       : '';
 
     return `
-      <div class="highlight-card reveal visible" data-highlight-index="${index}" data-media-index="0"${delay}>
+      <div class="highlight-card reveal visible" data-highlight-index="${index}" data-media-index="0">
         <a class="highlight-img" id="highlight-media-${index}" href="${link}" aria-label="${escapeAttr(item.titulo || 'Ver produto')}">${mediaHtml}</a>
         ${arrows}
         <div class="highlight-badge">Novo</div>
@@ -2074,6 +2159,25 @@
     if (slot) slot.innerHTML = renderHighlightMedia(item, medias[next], next);
   }
 
+  document.getElementById('highlightsGrid')?.addEventListener('error', event => {
+    const slot = event.target.closest('.highlight-img');
+    if (!slot) return;
+    const card = slot.closest('.highlight-card');
+    const index = Number(card.dataset.highlightIndex);
+    const media = getHighlightMediaList(window.rstreetHomeHighlights?.[index]);
+    media.splice(Number(card.dataset.mediaIndex), 1);
+    if (media.length) {
+      const item = window.rstreetHomeHighlights[index];
+      item.midias = media;
+      card.dataset.mediaIndex = 0;
+      slot.innerHTML = renderHighlightMedia(item, media[0], 0);
+      if (media.length === 1) card.querySelectorAll('.highlight-media-arrow').forEach(button => button.remove());
+    } else {
+      card.remove();
+      if (!document.querySelector('#highlightsGrid .highlight-card')) document.getElementById('destaques').hidden = true;
+    }
+  }, true);
+
   async function loadHomeHighlights() {
     const grid = document.getElementById('highlightsGrid');
     if (!grid) return;
@@ -2084,8 +2188,10 @@
       if (!res.ok) throw new Error(res.status);
       const data = await res.json();
       if (!Array.isArray(data) || !data.length) return;
-      window.rstreetHomeHighlights = data.slice(0, 3);
-      grid.innerHTML = data.slice(0, 3).map(renderHighlightCard).join('');
+      const usable = data.filter(item => getHighlightMediaList(item).length).slice(0,3);
+      if (!usable.length) return;
+      window.rstreetHomeHighlights = usable;
+      grid.innerHTML = usable.map(renderHighlightCard).join('');
     } catch {}
   }
 

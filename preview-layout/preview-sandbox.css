@@ -1,4 +1,8 @@
-body { padding-bottom:42px !important; }
-.preview-notice { position:fixed;z-index:15000;bottom:0;left:0;right:0;min-height:32px;padding:7px 12px;background:#f4d77a;color:#171717;font:600 12px/1.5 Arial,sans-serif;text-align:center;border-top:1px solid #80651d; }
+.preview-notice { position:static; width:100%; padding:6px; background:#211c12; color:#f4d77a; font:600 11px/1.4 Arial,sans-serif; text-align:center; }
+html { scroll-padding-bottom:42px; }
+.preview-notice:has(+ .hero) { margin-top:80px; }
+.preview-notice + .hero.is-campaign { padding-top:0; }
+@media(max-width:900px){.preview-notice:has(+ .hero){margin-top:70px}}
+@media(max-width:600px){.preview-notice:has(+ .hero){margin-top:66px}}
 .preview-notice a { color:inherit;text-decoration:underline; }
 .preview-message { position:fixed;z-index:16000;left:16px;right:16px;bottom:72px;margin:auto;max-width:520px;padding:16px;background:#fff;color:#171717;border:2px solid #c8a96e;font:14px/1.5 Arial,sans-serif;box-shadow:0 2px 12px #0008; }

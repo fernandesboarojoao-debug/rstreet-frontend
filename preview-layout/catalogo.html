@@ -358,12 +358,19 @@
   .catalog-quick-link:hover,
   .catalog-quick-link.active { border-color:rgba(200,169,110,.72); background:rgba(200,169,110,.12); }
   .catalog-theme-banner { display:none; margin:24px 60px 0; border:1px solid rgba(200,169,110,.25); background:var(--gray-800); min-height:220px; position:relative; overflow:hidden; border-radius:4px; }
-  .catalog-theme-banner.is-visible { display:flex; align-items:flex-end; }
+  .catalog-theme-banner.is-visible { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; }
   .catalog-theme-banner.is-linkable { cursor:pointer; }
   .catalog-theme-banner.is-campaign-page { margin-top:0; border-left:0; border-right:0; border-radius:0; min-height:300px; }
-  .catalog-theme-banner img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(.72); }
-  .catalog-theme-banner::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg, rgba(10,10,10,.84), rgba(10,10,10,.28)); }
-  .catalog-theme-content { position:relative; z-index:1; padding:28px; max-width:620px; }
+  .catalog-theme-banner img { display:block; width:100%; max-height:350px; object-fit:contain; }
+  .catalog-theme-banner:has(img) { grid-template-columns:minmax(0,2fr) minmax(0,3fr); background:#131313; }
+  .catalog-theme-banner img { grid-area:1 / 2; }
+  .catalog-theme-content { position:relative; min-width:0; padding:28px; overflow-wrap:anywhere; grid-area:1 / 1; }
+  .catalog-theme-banner.is-portrait:has(img) { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .catalog-theme-banner.is-portrait .catalog-theme-content { width:100%; max-width:530px; justify-self:end; }
+  .catalog-theme-banner.is-portrait img { max-height:300px; }
+  .catalog-theme-content a { max-width:100%; text-align:center; }
+  .catalog-theme-banner .catalog-theme-controls.is-visible { position:static; grid-column:1/-1; justify-content:center; padding:12px; margin:0; flex-wrap:wrap; }
+  .catalog-theme-dots { flex-wrap:wrap; justify-content:center; }
   .catalog-theme-back { display:none; align-items:center; justify-content:center; width:max-content; min-height:36px; padding:0 12px; margin-bottom:16px; color:var(--gold); border:1px solid rgba(200,169,110,.45); text-decoration:none; font-size:11px; font-weight:900; letter-spacing:1.2px; text-transform:uppercase; border-radius:2px; background:rgba(10,10,10,.45); }
   .catalog-theme-banner.is-campaign-page .catalog-theme-back { display:inline-flex; }
   .catalog-theme-label { color:var(--gold); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:8px; font-weight:700; }
@@ -627,7 +634,7 @@
   .brand-orbit-logo.is-contain img { object-fit:contain; padding:9px; }
   .brand-orbit-logo.is-vlcs { background:#fff; }
   .brand-orbit-logo.is-vlcs img { object-fit:contain; padding:8px; filter:brightness(0); }
-  .brand-orbit-name { font-size:9px; letter-spacing:1.2px; text-transform:uppercase; font-weight:900; max-width:82px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .brand-orbit-name { font-size:10px; letter-spacing:0; text-transform:uppercase; font-weight:700; white-space:nowrap; }
   .brand-orbit-item:hover .brand-orbit-logo,
   .brand-orbit-item.active .brand-orbit-logo { transform:translateY(-2px); border-color:var(--gold); }
   .brand-orbit-item.active .brand-orbit-name { color:var(--gold); }
@@ -657,7 +664,37 @@
   .catalog-rail-title { font-family:'Bebas Neue', sans-serif; font-size:34px; line-height:1; }
   .catalog-rail-sub { color:var(--gray-400); font-size:13px; margin-top:5px; }
   .catalog-rail-link { color:var(--gold); text-decoration:none; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:1px; border:1px solid rgba(200,169,110,.3); padding:9px 12px; border-radius:2px; white-space:nowrap; }
-  .catalog-rail { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(156px,190px); gap:12px; overflow-x:auto; padding-bottom:8px; scroll-snap-type:x mandatory; }
+  .catalog-rail { display:grid; grid-auto-flow:column; gap:14px; overflow-x:auto; padding-bottom:8px; scroll-snap-type:x mandatory; }
+  .catalog-showcase .catalog-rail { grid-auto-columns:calc((100% + 14px) / min(var(--pieces),5) - 14px); }
+  @media(min-width:901px) and (max-width:1180px) {
+    .catalog-showcase .catalog-rail { grid-auto-columns:calc((100% + 14px) / min(var(--pieces),4) - 14px); }
+  }
+  .catalog-rail[hidden],.catalog-rail-section[hidden],.showcase-step[hidden] { display:none; }
+  .showcase-nav { display:flex; gap:10px; align-items:center; border-bottom:1px solid #323232; }
+  .showcase-options { flex:1; display:flex; gap:22px; overflow-x:auto; align-items:stretch; scrollbar-width:thin; }
+  .showcase-nav button { cursor:pointer; background:none; color:#bdbdbd; border:0; min-height:44px; }
+  .showcase-options button { font:400 26px 'Bebas Neue',sans-serif; border-bottom:2px solid transparent; padding:6px 0; white-space:nowrap; }
+  .showcase-nav button[aria-pressed=true] { color:var(--gold); border-color:currentColor; }
+  .showcase-nav button:focus-visible,.showcase-card:focus-within { outline:2px solid var(--gold); outline-offset:-2px; }
+  .showcase-nav .showcase-step { width:40px; font-size:26px; }
+  .showcase-nav button:hover { color:white; }
+  .showcase-nav button:disabled { opacity:.35; cursor:default; }
+  .showcase-card .showcase-card-name { color:inherit; text-decoration:none; font-size:15px; min-height:0; }
+  .showcase-card .showcase-card-name:hover { text-decoration:underline; }
+  .showcase-card .showcase-card-body { padding:14px; min-width:0; }
+  .showcase-card .showcase-card-brand { overflow-wrap:anywhere; letter-spacing:1px; }
+  .showcase-card .showcase-color-dot { width:26px; height:26px; flex-basis:26px; }
+  .showcase-card .showcase-color-swatches { gap:6px; padding:3px; }
+  .showcase-card-media img { transition:transform .35s ease; }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .showcase-card:hover .showcase-media-slot img { transform:scale(1.035); }
+  }
+  .showcase-card .showcase-card-price { font-size:26px; }
+  .showcase-card .showcase-card-installment,.showcase-card .showcase-card-pix { font-size:11px; letter-spacing:0; }
+  .catalog-rail.compact .showcase-card { display:grid; grid-template-columns:minmax(0,42%) minmax(0,1fr); align-items:center; }
+  .catalog-showcase .catalog-rail.compact { grid-auto-columns:calc((100% + 14px) / var(--pieces) - 14px); }
+  .catalog-rail.compact .showcase-card-media { max-height:270px; width:100%; }
+  .catalog-rail-section:has(.catalog-rail.compact .showcase-card:only-child) { width:min(100%,760px); align-self:center; }
   .catalog-rail::-webkit-scrollbar { height:6px; }
   .catalog-rail::-webkit-scrollbar-thumb { background:rgba(200,169,110,.35); border-radius:10px; }
   .showcase-card { display:flex; flex-direction:column; background:var(--gray-800); border:1px solid rgba(255,255,255,.08); border-radius:4px; overflow:hidden; text-decoration:none; color:var(--white); scroll-snap-align:start; min-width:0; cursor:pointer; }
@@ -775,6 +812,7 @@
 
   /* LAYOUT */
   .catalog-layout {
+    scroll-margin-top:160px;
     display: flex;
     min-height: calc(100vh - 220px);
   }
@@ -1286,7 +1324,6 @@
     .campaign-products-heading { margin:16px 20px 0; padding-top:14px; }
     .mobile-catalog-hub { display:none !important; }
     .catalog-showcase { margin:16px 20px 0; gap:16px; }
-    .catalog-showcase { display:none !important; }
     body.catalog-search-active .catalog-active-area.is-visible { display:flex !important; }
     body.catalog-search-active .catalog-smart-filters.is-visible { display:grid !important; }
     .catalog-active-area { margin:12px 16px 0; padding:11px; align-items:flex-start; }
@@ -1365,9 +1402,9 @@
     .catalog-filter-toggle { min-height:32px; width:100%; }
     .catalog-smart-filters { margin:8px 12px 0; grid-template-columns:1fr; padding:12px; }
     .brand-orbit-logo { width:54px; height:54px; }
-    .brand-orbit-item { width:66px; }
+    .brand-orbit-item { width:84px; }
     .catalog-rail-title { font-size:28px; }
-    .catalog-rail { grid-auto-columns:minmax(134px,155px); gap:9px; }
+    .catalog-rail { gap:10px; }
     .showcase-color-swatches { left:6px; bottom:6px; gap:4px; max-width:calc(100% - 12px); }
     .showcase-color-dot { width:18px; height:18px; flex-basis:18px; }
     .showcase-card .catalog-media-arrow { width:22px; height:30px; font-size:17px; }
@@ -1405,6 +1442,43 @@
     .footer-links-sm { flex-wrap: wrap; }
   }
 
+  .catalog-header.is-image-only { min-height:0; padding:0; aspect-ratio:1901/651; }
+  .brand-orbit:focus-within .brand-orbit-track { animation-play-state:paused; }
+  @media (max-width:900px) {
+    .catalog-theme-banner:has(img) { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .catalog-rail.compact .showcase-card { display:flex; align-items:stretch; }
+    .catalog-showcase .catalog-rail,.catalog-showcase .catalog-rail.compact { grid-auto-columns:calc((100% + 14px) / min(var(--pieces),3) - 14px); }
+    .catalog-showcase .catalog-rail:has(:only-child) { max-width:330px; margin:auto; }
+    .catalog-rail.compact .showcase-card-media { max-height:none; }
+    .catalog-header.is-image-only { aspect-ratio:853/826; }
+  }
+  @media (min-width:601px) and (max-width:900px) {
+    .catalog-header.is-image-only { background-image:url('hero-catalogo-pc.webp'); aspect-ratio:1901/651; }
+    .products-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  }
+  @media (max-width:600px) {
+    .catalog-theme-banner:has(img) { grid-template-columns:minmax(0,1fr); }
+    .catalog-theme-banner img { grid-area:1/1; max-height:300px; }
+    .catalog-theme-banner .catalog-theme-content { grid-area:auto; }
+    .catalog-theme-banner.is-portrait:has(img) { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); }
+    .catalog-theme-banner.is-portrait img { grid-area:1/2; max-height:230px; }
+    .catalog-theme-banner.is-portrait .catalog-theme-content { grid-area:1/1; padding:16px 10px; }
+    .catalog-theme-banner.is-portrait .catalog-theme-label { font-size:10px; letter-spacing:1px; }
+    .catalog-theme-banner.is-portrait .catalog-theme-title { font-size:24px; }
+    .catalog-theme-banner.is-portrait .catalog-theme-btn { padding:8px; font-size:11px; letter-spacing:0; }
+    .catalog-theme-banner.is-portrait .catalog-theme-text { font-size:12px; line-height:1.4; }
+    .catalog-theme-banner.is-visible { min-height:0; }
+    .catalog-theme-banner .catalog-theme-title { font-size:30px; }
+    .catalog-showcase .catalog-rail,.catalog-showcase .catalog-rail.compact { gap:10px; grid-auto-columns:calc((100% + 10px) / min(var(--pieces),2) - 10px); }
+    .showcase-options { gap:0 12px; flex-wrap:wrap; }
+    .showcase-options button { font-size:18px; }
+    .showcase-nav { gap:4px; }
+    .showcase-nav .showcase-step { width:30px; }
+    .showcase-card .showcase-card-name { font-size:13px; min-height:0; }
+    .showcase-card .showcase-card-body { padding:10px; }
+    .showcase-card .showcase-card-badge { font-size:9px; }
+    .catalog-rail.compact .showcase-card:only-child { display:grid; }
+  }
   .catalog-topbar { display:contents; }
   @media (min-width: 901px) {
     .catalog-mobile-menu { display:none !important; }
@@ -1606,7 +1680,19 @@
   <div style="margin-right:auto"><h2 style="font:32px 'Bebas Neue',sans-serif">R Street Studio</h2><p style="color:#ddd;font-size:13px">Um look completo no seu estilo.</p></div>
   <a href="studio.html" style="padding:14px 20px;background:#dec08a;font-weight:700;color:black;text-decoration:none">Monte seu look</a>
 </section>
-<script>document.getElementById('studio-entry').style.display=Street.config().look&&!location.search?'flex':'none'</script>
+<style>
+  body.catalog-search-active #studio-entry,body.catalog-campaign-active #studio-entry { display:none !important; }
+  #studio-entry a { font-size:14px; border-radius:3px; text-align:center; }
+  @media(max-width:600px){
+    #studio-entry { display:grid !important; grid-template-columns:36px minmax(0,1fr) auto; gap:10px !important; padding:14px 12px !important; }
+    #studio-entry img { width:36px; height:36px; }
+    #studio-entry h2 { font-size:22px !important; }
+    #studio-entry p { display:none; }
+    #studio-entry a { padding:12px 10px !important; font-size:12px; }
+  }
+  #studio-entry[hidden] { display:none !important; }
+</style>
+<script>document.getElementById('studio-entry').hidden=!Street.config().look;</script>
 <section class="catalog-quick-nav" aria-label="Atalhos do catálogo">
   <button type="button" class="catalog-quick-link" data-quick-mode="featured" onclick="setMobileCatalogMode('featured')">
     <span class="catalog-quick-kicker">Vitrine</span>
@@ -1665,6 +1751,11 @@
 </section>
 
 <section class="catalog-showcase" id="catalogShowcase" aria-label="Vitrines do catálogo">
+  <div class="showcase-nav">
+    <div class="showcase-options" role="group" aria-label="Seleção da vitrine"></div>
+    <button class="showcase-step" type="button" aria-label="Produtos anteriores" hidden>‹</button>
+    <button class="showcase-step" type="button" aria-label="Próximos produtos" hidden>›</button>
+  </div>
   <div class="catalog-rail-section" id="campaignProductsSection"></div>
   <div class="catalog-rail-section" id="featuredProductsSection"></div>
   <div class="catalog-rail-section" id="saleProductsSection"></div>
@@ -2250,6 +2341,10 @@ function applyCatalogThemeBanner(theme, isCampaignFilter = false) {
   const bannerUrl = getCatalogThemeBannerUrl(theme);
   if (bannerUrl) {
     const img = document.createElement('img');
+    img.onload = () => {
+      if (img.parentNode === banner) banner.classList.toggle('is-portrait', img.naturalWidth < img.naturalHeight * 1.4);
+    };
+    img.onerror = () => img.remove();
     img.src = bannerUrl;
     img.alt = theme.nome || 'Campanha';
     banner.prepend(img);
@@ -2266,6 +2361,13 @@ function applyCatalogThemeBanner(theme, isCampaignFilter = false) {
   if (back) back.style.borderColor = color;
   renderCatalogThemeControls();
 }
+
+window.matchMedia('(max-width: 700px)').addEventListener('change', () => {
+  const theme = currentCampaignTheme || allCatalogThemes[catalogThemeIndex];
+  if (theme && document.getElementById('catalogThemeBanner')?.classList.contains('is-visible')) {
+    applyCatalogThemeBanner(theme, Boolean(currentCampaignTheme));
+  }
+});
 
 function openCatalogThemeBanner(event) {
   if (event?.target?.closest?.('a, button')) return;
@@ -2362,7 +2464,9 @@ function startCatalogThemeCarousel() {
   clearInterval(catalogThemeTimer);
   if (currentCampaignTheme || allCatalogThemes.length < 2) return;
   catalogThemeTimer = setInterval(() => {
-    if (!document.hidden) moveCatalogTheme(1);
+    const banner = document.getElementById('catalogThemeBanner');
+    if (!document.hidden && !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+        !banner?.matches(':focus-within, :hover')) moveCatalogTheme(1);
   }, 6500);
 }
 
@@ -3059,7 +3163,9 @@ function getSearchPreferredColorGroup(groups, search) {
 function updateCatalogSearchMode() {
   const input = document.getElementById('searchInput');
   const hasSearch = normalizeSearchText(input?.value || '').length > 0;
-  const hasDirectFilter = currentBrand !== 'todos' || currentCategory !== 'todos';
+  const hasDirectFilter = currentBrand !== 'todos' || currentCategory !== 'todos' || currentMobileCatalogMode !== 'all' ||
+    currentSize !== 'todos' || currentColor !== 'todos' || currentStock === 'estoque' ||
+    currentMaxPrice < Number(document.getElementById('priceRange')?.max);
   document.body.classList.toggle('catalog-search-active', hasSearch || hasDirectFilter);
   document.body.classList.toggle('catalog-campaign-active', Boolean(currentCampaignTheme));
 }
@@ -3498,7 +3604,7 @@ function renderCard(p) {
 function getShowcaseProductInfo(product, preferSale = false) {
   const groups = getCatalogColorGroups(product.id);
   const group = preferSale
-    ? groups.reduce((best, item) => getProductDiscountValue(product, item) > getProductDiscountValue(product, best) ? item : best, groups[0] || null)
+    ? groups.filter(item => item.estoque > 0).reduce((best, item) => getProductDiscountValue(product, item) > getProductDiscountValue(product, best) ? item : best, groups[0] || null)
     : (groups[0] || null);
   const media = getCatalogGroupMedia(group, product)[0] || null;
   const price = getCatalogGroupPrice(group, product);
@@ -3511,6 +3617,7 @@ function getProductDiscountValue(product, specificGroup) {
     ? [specificGroup]
     : (getCatalogColorGroups(product.id).length ? getCatalogColorGroups(product.id) : [null]);
   return candidates.reduce((best, group) => {
+    if (group && group.estoque <= 0) return best;
     const price = getCatalogGroupPrice(group, product);
     const oldPrice = Number(price.preco_antigo || 0);
     const newPrice = Number(price.preco || 0);
@@ -3542,7 +3649,7 @@ function renderShowcaseCard(product, badge = '', preferSale = false, showcaseKey
       </div>
       <div class="showcase-card-body">
         <div class="showcase-card-brand">${escapeHtml(product.marca || '')}</div>
-        <div class="showcase-card-name">${escapeHtml(product.nome || '')}</div>
+        <a class="showcase-card-name" href="${escapeAttr(buildProductUrl(product.id, color))}" onclick="event.stopPropagation()">${escapeHtml(product.nome || '')}</a>
         <div class="showcase-card-old-wrap">${oldPrice > 0 ? `<div class="showcase-card-old">R$ ${formatCatalogPrice(oldPrice)}</div>` : ''}</div>
         <div class="showcase-card-price">R$ ${formatCatalogPrice(price.preco)}</div>
         <div class="showcase-card-installment">${renderInstallmentText(price.preco)}</div>
@@ -3626,6 +3733,8 @@ function updateShowcaseCard(showcaseKey) {
   const index = clampCatalogMediaIndex(card.dataset.mediaIndex, medias);
   card.dataset.mediaIndex = String(index);
   const slot = card.querySelector('.showcase-media-slot');
+  const productLink = card.querySelector('.showcase-card-name');
+  if (productLink) productLink.href = buildProductUrl(product.id, card.dataset.selectedColor || '');
   if (slot) {
     slot.innerHTML = medias[index]
       ? renderShowcaseMedia(product, medias[index])
@@ -3648,6 +3757,41 @@ function openShowcaseProduct(showcaseKey) {
   window.location.href = buildProductUrl(card.dataset.productId, card.dataset.selectedColor || '');
 }
 
+let selectedShowcase = '';
+const showcaseRoot = document.getElementById('catalogShowcase');
+const showcaseButtons = showcaseRoot.querySelector('.showcase-options');
+const showcaseSteps = showcaseRoot.querySelectorAll('.showcase-step');
+
+function syncShowcaseArrows() {
+  const rail = showcaseRoot.querySelector('.catalog-rail-section:not([hidden]) .catalog-rail');
+  const max = rail ? rail.scrollWidth - rail.clientWidth : 0;
+  showcaseSteps.forEach((button, i) => {
+    button.hidden = max <= 1;
+    button.disabled = button.hidden || (i ? rail.scrollLeft >= max - 1 : rail.scrollLeft <= 1);
+  });
+}
+
+function selectShowcase(sectionId) {
+  selectedShowcase = sectionId;
+  for (const section of showcaseRoot.querySelectorAll('.catalog-rail-section')) {
+    section.hidden = section.id !== sectionId;
+  }
+  for (const button of showcaseButtons.children) {
+    button.setAttribute('aria-pressed', String(button.getAttribute('aria-controls') === sectionId));
+  }
+  syncShowcaseArrows();
+}
+
+showcaseSteps.forEach((button, i) => button.addEventListener('click', () => {
+  const rail = document.getElementById(selectedShowcase)?.querySelector('.catalog-rail');
+  if (!rail) return;
+  const distance = rail.children[1]?.offsetLeft - rail.firstElementChild.offsetLeft;
+  if (distance) rail.scrollBy({ left:(i ? 1 : -1) * distance,
+    behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+}));
+if (window.ResizeObserver) new ResizeObserver(syncShowcaseArrows).observe(showcaseRoot);
+else window.addEventListener('resize', syncShowcaseArrows);
+
 function renderCatalogRail(sectionId, options) {
   const section = document.getElementById(sectionId);
   if (!section) return false;
@@ -3658,21 +3802,21 @@ function renderCatalogRail(sectionId, options) {
     return false;
   }
   section.classList.add('is-visible');
+  section.setAttribute('aria-label', options.title);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = options.title;
+  button.setAttribute('aria-controls', sectionId);
+  button.onclick = () => selectShowcase(sectionId);
+  showcaseButtons.append(button);
   section.innerHTML = `
-    <div class="catalog-rail-head">
-      <div>
-        <div class="catalog-rail-kicker">${escapeHtml(options.kicker || 'R Street')}</div>
-        <div class="catalog-rail-title">${escapeHtml(options.title || '')}</div>
-        ${options.sub ? `<div class="catalog-rail-sub">${escapeHtml(options.sub)}</div>` : ''}
-      </div>
-      ${options.link ? `<a class="catalog-rail-link" href="${escapeAttr(options.link)}">${escapeHtml(options.linkText || 'Ver tudo')}</a>` : ''}
-    </div>
-    <div class="catalog-rail">
+    <div class="catalog-rail${products.length <= 2 ? ' compact' : ''}" style="--pieces:${products.length}">
       ${products.map((product, index) => renderShowcaseCard(product, options.badge || '', Boolean(options.preferSale), `${sectionId}-${product.id}-${index}`)).join('')}
     </div>
   `;
   prepareCatalogVideos(section);
   enableWheelScrollForColorRails(section);
+  section.querySelector('.catalog-rail').addEventListener('scroll', syncShowcaseArrows, {passive:true});
   return true;
 }
 
@@ -3685,7 +3829,8 @@ function getCampaignProducts() {
 function updateCatalogShowcases() {
   const wrapper = document.getElementById('catalogShowcase');
   if (!wrapper) return;
-  if (currentCampaignTheme) {
+  showcaseButtons.replaceChildren();
+  if (currentCampaignTheme || document.body.classList.contains('catalog-search-active')) {
     wrapper.classList.remove('is-visible');
     ['campaignProductsSection', 'featuredProductsSection', 'saleProductsSection', 'bestSellersSection', 'lastUnitsSection'].forEach(id => {
       const section = document.getElementById(id);
@@ -3728,36 +3873,32 @@ function updateCatalogShowcases() {
     }),
     renderCatalogRail('featuredProductsSection', {
       products: featuredProducts,
-      kicker: 'Novidades',
-      title: 'Novos',
-      sub: 'Produtos novos e selecionados pela loja.',
+      title: 'Novidades',
       badge: 'Novo'
     }),
     renderCatalogRail('saleProductsSection', {
       products: saleProducts,
-      kicker: 'Ofertas',
       title: 'Ofertas',
-      sub: 'Itens com condicao especial.',
       badge: 'Oferta',
       preferSale: true
     }),
     renderCatalogRail('bestSellersSection', {
       products: bestSellers,
-      kicker: 'Escolhidos pelos clientes',
       title: 'Mais vendidos',
-      sub: 'Pecas que mais sairam na R Street.',
       badge: 'Mais vendido'
     }),
     renderCatalogRail('lastUnitsSection', {
       products: lastUnits,
-      kicker: 'Estoque limitado',
-      title: 'Ultimas unidades',
-      sub: 'Poucas unidades disponiveis.',
-      badge: 'Ultimas unidades'
+      title: 'Últimas unidades',
+      badge: 'Últimas unidades'
     })
   ].filter(Boolean);
 
   wrapper.classList.toggle('is-visible', visibleSections.length > 0);
+  if (visibleSections.length) {
+    const active = document.getElementById(selectedShowcase);
+    selectShowcase(active?.classList.contains('is-visible') ? selectedShowcase : showcaseButtons.firstElementChild.getAttribute('aria-controls'));
+  }
 }
 
 function getCatalogColorGroups(productId) {
