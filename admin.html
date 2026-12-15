@@ -506,6 +506,7 @@
     <div class="nav-section-title">Menu</div>
     <button class="nav-item active" onclick="showTab('dashboard')"><span class="nav-icon">📊</span> Dashboard</button>
     <button class="nav-item" onclick="showTab('produtos')"><span class="nav-icon">👕</span> Produtos</button>
+    <button class="nav-item" id="studioAdminTab" style="display:none" onclick="showTab('studio')"><span class="nav-icon" aria-hidden="true">✦</span> R Street Studio</button>
     <button class="nav-item" onclick="showTab('importar')"><span class="nav-icon">📥</span> Importar</button>
     <button class="nav-item" onclick="showTab('pedidos')"><span class="nav-icon">🧾</span> Pedidos <span id="badge-pedidos" style="margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;display:none">0</span></button>
     <button class="nav-item" onclick="showTab('avaliacoes')"><span class="nav-icon">★</span> Avaliações <span id="badge-avaliacoes" style="margin-left:auto;background:var(--gold);color:#111;font-size:10px;font-weight:800;padding:2px 7px;border-radius:10px;display:none">0</span></button>
@@ -544,6 +545,9 @@
   <!-- CONTENT -->
   <div class="content">
     <div id="alertArea"></div>
+    <div id="tab-studio" style="display:none">
+      <studio-admin>Carregando a gestão de teste…</studio-admin>
+    </div>
 
     <!-- ─── DASHBOARD ─── -->
     <div id="tab-dashboard">
@@ -1105,6 +1109,7 @@ function lockAdminSession(message = 'Sessão expirada. Entre novamente para cont
   for (const id of ['adminSidebar', 'adminMain']) {
     const target = document.getElementById(id);
     target.setAttribute('inert', ''); target.setAttribute('aria-hidden', 'true');
+    target.querySelector?.('studio-admin')?.closeEditor?.();
   }
   const login = document.getElementById('loginScreen');
   login.style.display = 'flex'; login.removeAttribute('aria-hidden');
@@ -3372,7 +3377,17 @@ async function saveTemaSite() {
 }
 
 const tabs = { dashboard:'Dashboard', produtos:'Produtos', importar:'Importar Produtos', pedidos:'Pedidos', avaliacoes:'Avaliações', metricas:'Métricas', temas:'Temas do Site', config:'Configurações' };
+// Until the Studio has a server-side store, never load demo data on the live admin.
+if (['localhost', '127.0.0.1', '[::1]'].includes(globalThis.location?.hostname)) {
+  tabs.studio = 'R Street Studio · Teste local';
+  document.getElementById('studioAdminTab').style.display = '';
+}
 function showTab(name) {
+  if (!Object.hasOwn(tabs, name)) return;
+  if (name === 'studio') {
+    if (document.getElementById('adminMain').hasAttribute('inert')) return;
+    import('./preview-layout/gestao.js').catch(() => toast('Não foi possível carregar o Studio de teste.', 'error'));
+  }
   if (adminMediaUploading || homeHighlightsSaving || temaSaving) return toast('Aguarde o envio ou salvamento antes de trocar de área.', 'info');
   Object.keys(tabs).forEach(t => {
     document.getElementById('tab-' + t).style.display = t === name ? '' : 'none';

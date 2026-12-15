@@ -545,6 +545,7 @@ window.addEventListener('storage', e => {
   }
 });
 setInterval(loadLatestProducts, 15000);
+window.addEventListener('studio:catalogchange',loadLatestProducts);
 </script>
 </body>
 </html>

@@ -707,7 +707,8 @@ async function refreshProduct() {
 }
 
 function getProductDataSignature() {
-  return JSON.stringify({ product, variants: productVariants, related: allProducts });
+  const {look,tryOn,hidden}=Street.config();
+  return JSON.stringify({ product, variants: productVariants, related: allProducts, look, tryOn, excluded:hidden.includes(product?.id) });
 }
 
 function finish(isBackgroundRefresh = false) {
@@ -1878,6 +1879,7 @@ function getDemoProducts() {
 }
 
 init();
+window.addEventListener('studio:catalogchange',refreshProduct);
 window.addEventListener('storage', e => {
   if (e.key === 'rstreet_products_changed') refreshProduct();
 });

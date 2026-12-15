@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self'; connect-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <title>Admin de teste | R Street</title>
+  <link rel="icon" href="favicon-48.png">
+  <link rel="stylesheet" href="preview-fonts.css">
+  <link rel="stylesheet" href="painel.css">
+  <script type="module" src="painel.js"></script>
+</head>
+<body>
+  <aside id="adminSidebar" class="sidebar">
+    <div class="brand"><img src="studio-logo.webp" width="46" height="46" alt="R Street"><span>Painel Admin</span></div>
+    <nav aria-label="Administração">
+      <a href="#dashboard"><svg aria-hidden="true"><use href="studio-icons.svg#LayoutDashboard"/></svg>Dashboard</a>
+      <a href="#produtos"><svg aria-hidden="true"><use href="studio-icons.svg#Package"/></svg>Produtos</a>
+      <a href="#studio"><svg aria-hidden="true"><use href="studio-icons.svg#Sparkles"/></svg>R Street Studio</a>
+      <a href="#pedidos"><svg aria-hidden="true"><use href="studio-icons.svg#ShoppingBag"/></svg>Pedidos</a>
+    </nav>
+    <a class="store" href="catalogo.html"><svg aria-hidden="true"><use href="studio-icons.svg#Store"/></svg>Ver catálogo</a>
+  </aside>
+  <main id="adminMain">
+    <header><h1 id="topbarTitle" tabindex="-1">Dashboard</h1><span>Prévia privada</span></header>
+    <div class="content">
+      <p class="note">Dados fictícios salvos apenas neste navegador. Sem acesso à loja real.</p>
+      <section id="tab-dashboard" hidden></section>
+      <section id="tab-produtos" hidden>
+        <label for="query">Buscar produto</label>
+        <input id="query" type="search" placeholder="Nome, referência ou marca">
+        <p id="found" role="status"></p>
+        <div id="rows"></div>
+      </section>
+      <section id="tab-studio" hidden><studio-admin></studio-admin></section>
+      <section id="tab-pedidos" hidden></section>
+    </div>
+  </main>
+</body></html>

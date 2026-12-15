@@ -38,6 +38,23 @@
   function active(cfg,now=new Date()){
     return Boolean(cfg.campaign && (!cfg.start||now>=new Date(cfg.start)) && (!cfg.end||now<new Date(cfg.end)));
   }
+  // Refresh only at a campaign boundary or a settings change in a different tab.
+  let boundaryTimer;
+  function scheduleCampaign(){
+    clearTimeout(boundaryTimer);
+    const cfg=config();
+    if(!cfg.campaign)return;
+    const now=Date.now();
+    const next=[cfg.start,cfg.end].map(t=>Date.parse(t)).find(t=>t>now);
+    if(next)boundaryTimer=setTimeout(notifyCatalog,Math.min(next-now+25,2147483647));
+  }
+  function notifyCatalog(){
+    scheduleCampaign();
+    dispatchEvent(new Event('studio:catalogchange'));
+  }
+  addEventListener('storage',e=>{if(e.key==='studio:settings')notifyCatalog();});
+  addEventListener('studio:saved',scheduleCampaign);
+  scheduleCampaign();
   function catalog(cfg=config(),now=new Date()){
     return base.map(([photo,slot,name,brand,color,original,tags])=>{
       const id=1000+photo, img='garment'+photo+(photo<5?'.jpg':'.webp');

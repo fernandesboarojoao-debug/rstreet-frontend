@@ -373,7 +373,8 @@
     if(act==='buy')buy();
     if(act==='try' && current().length)window.Fitting.open();
   });
-  window.addEventListener('storage',e=>{if(e.key==='rstreet_cart')badge();if(e.key==='studio:settings'){dialog.close();generate();}});
+  window.addEventListener('storage',e=>{if(e.key==='rstreet_cart')badge();});
+  window.addEventListener('studio:catalogchange',()=>{dialog.close();generate();});
   window.addEventListener('pageshow',e=>{busy=false;badge();if(e.persisted&&current().length){const fresh=refresh(current());if(fresh)rebuild(fresh);else generate();}});
   window.StudioUI={sheet,say,current,cutout,icon,tool,swap,dialog,buy};
   generate();

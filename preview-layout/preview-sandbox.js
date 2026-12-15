@@ -38,7 +38,8 @@
  }
  const json=(data,status=200,headers={})=>Promise.resolve(new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json',...headers}}));
  const audit={requests:[],blockedWrites:0,externalBlocked:0};
- window.RStreetPreview={fixtureOnly:true,audit};
+ window.RStreetPreview={fixtureOnly:true,audit,
+  catalog:()=>[...products.filter(p=>p.id<1000),...(window.Street?.fixtures().products||[])]};
  const message=text=>{
   document.querySelector('.preview-message')?.remove();
   const box=document.createElement('div');box.className='preview-message';box.setAttribute('role','status');box.textContent=text;document.body.append(box);setTimeout(()=>box.remove(),7000);
@@ -100,6 +101,7 @@
   if(u.origin!==origin){event.preventDefault();event.stopImmediatePropagation();message('Contato, compartilhamento e links externos estao desativados no teste.');}
  },true);
  document.addEventListener('DOMContentLoaded',()=>{
+  if(document.getElementById('adminMain'))return;
   const notice=document.createElement('aside');notice.className='preview-notice';notice.textContent='Prévia privada · Dados fictícios · Sem compras reais';
   const catalog=document.querySelector('.catalog-topbar');
   const home=document.querySelector('.hero');

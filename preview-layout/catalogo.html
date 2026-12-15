@@ -4635,6 +4635,10 @@ async function initCatalogPage() {
   updateCatalogShowcases();
 }
 initCatalogPage();
+window.addEventListener('studio:catalogchange',()=>{
+  document.getElementById('studio-entry').hidden=!Street.config().look;
+  scheduleProductsRefresh(100);
+});
 window.addEventListener('storage', e => {
   if (e.key === 'rstreet_products_changed') scheduleProductsRefresh(100);
 });
