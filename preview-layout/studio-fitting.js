@@ -2,14 +2,13 @@
   const {sheet,dialog,say,current,cutout,icon,tool,swap}=StudioUI;
   const $=sel=>dialog.querySelector(sel);
   const reading=()=>Street.read('trial:'+new Date().toLocaleDateString('pt-BR'),0);
-  let source, layers, marks, detector, generation=0, part=0, idle, manual=false, result;
-  let pose=null,before=18,original;
+  let source,layers,marks,generation=0,part=0,idle,result,model,original,remote,request;
+  let before=0;
   const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
   function erase(){
-    generation++;clearTimeout(idle);
+    generation++;clearTimeout(idle);request?.abort();request=null;remote?.close();remote=null;
     for(const canvas of [source,result,$('#fit')])if(canvas)canvas.width=canvas.height=0;
-    source=layers=marks=result=pose=original=null;before=18;
-    detector?.close();detector=null;part=0;manual=false;
+    source=layers=marks=result=model=original=null;before=0;part=0;
     dialog.querySelectorAll('input[type=file]').forEach(el=>el.value='');
   }
   function renew(){
@@ -19,58 +18,26 @@
   dialog.addEventListener('close',erase);
   window.addEventListener('pagehide',()=>{erase();dialog.close();});
   for(const evt of ['input','pointerdown','keydown'])dialog.addEventListener(evt,()=>{if(source)renew();});
-  // Provider contract: local canvas in, pose anchors or manual placement out.
-  // No URLs, credentials, telemetry or remote photo processing.
-  const localPose={
-    async locate(photo,signal){
-      const {FilesetResolver,PoseLandmarker}=await import('./pose/vision_bundle.mjs');
-      const runtime=await FilesetResolver.forVisionTasks('./pose/wasm');
-      if(signal!==generation)return;
-      const model=await PoseLandmarker.createFromOptions(runtime,{
-        baseOptions:{modelAssetPath:'./pose/pose.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:1
-      });
-      if(signal!==generation){model.close();return;}
-      detector=model;
-      try{
-        const pts=model.detect(photo).landmarks[0];
-        if(!pts||[11,12,23,24,27,28].some(i=>pts[i].visibility<.45))return;
-        return pts.map(pt=>({x:pt.x*photo.width,y:pt.y*photo.height,visible:pt.visibility}));
-      }finally{model.close();detector=null;}
-    }
-  };
-  const provider=localPose;
-  function anchor(photo,pts){
-    const W=photo.width,H=photo.height;
-    const at=(x,y)=>({x:x*W,y:y*H});
-    const [a,b,c,d,e,f]=pts?[12,11,24,23,28,27].map(i=>pts[i]):[at(.36,.235),at(.64,.235),at(.42,.5),at(.58,.5),at(.41,.903),at(.59,.903)];
-    const top=(a.y+b.y)/2,hip=(c.y+d.y)/2,torso=hip-top;
-    const shoulders=clamp(Math.abs(a.x-b.x),torso*.72,torso*1.05);
-    const leg=(e.y+f.y)/2-hip;
-    if(pts&&(leg<.13*H||torso<.09*H||shoulders<.08*W)){
-      manual=true;return anchor(photo,null);
-    }
-    const piece=(x,y,w,h,angle=0)=>({x,y,w,h,angle,dx:0,dy:0,scale:1,width:1,turn:0,visible:true});
-    return [
-      {...piece((a.x+b.x+c.x+d.x)/4,top+torso*.51,shoulders*1.65,torso*1.27,Math.atan2(b.y-a.y,Math.abs(b.x-a.x))),
-       arms:pts?[[a,pts[14]],[b,pts[13]]].sort((a,b)=>a[0].x-b[0].x):null},
-      {...piece((c.x+d.x+e.x+f.x)/4,hip+leg*.43,shoulders*1.09,leg*1.16),
-       legs:pts?[[c,pts[26],e],[d,pts[25],f]].sort((a,b)=>a[0].x-b[0].x):null},
-      {...piece((e.x+f.x)/2,(e.y+f.y)/2,shoulders*.7,Math.abs(torso)*.21),
-       feet:pts?[[28,30,32],[27,29,31]].map(([ankle,heel,toe])=>{
-         const a=pts[ankle],b=pts[heel],c=pts[toe];
-         if(b.visible<.55||c.visible<.55)return a;
-         return {x:(b.x+c.x)/2,y:(b.y+c.y)/2-torso*.075,flip:c.x>b.x,
-           length:clamp(Math.hypot(b.x-c.x,b.y-c.y)*1.27,shoulders*.58,shoulders*.92)};
-       }).sort((a,b)=>a.x-b.x):[e,f]}
-    ];
+  function anchor({neck,hip,foot,span,waist,p}){
+    const piece=(x,y)=>({x,y,dx:0,dy:0,scale:1,width:1,turn:0,visible:true});
+    return [piece(neck.x,(neck.y+waist)/2),piece(hip.x,(waist+foot.y)/2),
+      {...piece(foot.x,foot.y),visible:false,feet:[[30,32],[29,31]].map(([a,b])=>{
+        const width=clamp(Math.hypot(p[a].x-p[b].x,p[a].y-p[b].y)*1.15,span*.32,span*.6);
+        return {x:(p[a].x+p[b].x)/2,y:Math.max(p[a].y,p[b].y),width,flip:p[b].x>p[a].x};
+      })}];
   }
-  function open(){
+  function open(reason=''){
     if(!Street.config().tryOn||!Street.config().look)return say('Provador em pausa.');
     if(source&&marks)return stage();
     const limit=Street.config().limit,n=reading();
-    sheet('Provador virtual',`<div class="pad"><p class="label">Simulação local · ${n}/${limit} hoje</p>
-      <p>Use uma foto sua em pé, de frente, com boa luz e os pés visíveis. Nesta demonstração, a IA identifica a postura e posiciona as peças. A montagem não prevê caimento ou tamanho real.</p>
-      <div class="row">${icon('ShieldCheck')}<small>A foto fica na memória deste aparelho. É descartada ao fechar o provador, sair da página, excluir ou após 10 minutos sem uso. Downloads e compartilhamentos ficam sob seu controle.</small></div>
+    sheet('Provador virtual',`<div class="pad fitting-start">
+      <p class="label">Encaixe local · ${n}/${limit} hoje</p>
+      ${reason?'<p class="fit-reason" role="alert">'+reason+' Nenhuma tentativa descontada.</p>':''}
+      <div class="fit-preview">${current().slice(0,3).map(p=>'<img src="'+p.img+'" alt="'+p.name+'">').join('')}</div>
+      <h3>Uma boa foto faz diferença</h3>
+      <p>De frente, da cabeça aos pés. Use camiseta e calça, com os braços relaxados e boa luz.</p>
+      <p>A prévia aplica cores e texturas sobre sua roupa. Não altera o corte nem prevê o tamanho. O tênis é um ajuste manual opcional.</p>
+      <div class="row">${icon('ShieldCheck')} <small>No modo local a foto fica na memória deste aparelho. É descartada ao fechar o provador, sair da página, excluir ou após 10 minutos sem uso. Downloads e compartilhamentos ficam sob seu controle.</small></div>
       ${n>=limit?'<p>Limite diário deste navegador atingido. Volte amanhã.</p>':`
       <label class="consent"><input type="checkbox" id="ok">Tenho autorização para usar esta foto e aceito o processamento local.</label>
       <input type="file" id="album" accept="image/jpeg,image/png,image/webp" hidden>
@@ -85,6 +52,7 @@
   }
   async function load(file){
     if(!file||!$('#ok')?.checked)return;
+    $('.fit-reason')?.remove();
     const id=++generation;
     $('#ok').disabled=true;dialog.querySelectorAll('button[data-fit]').forEach(b=>b.disabled=true);
     $('#progress').textContent='Preparando a imagem neste aparelho…';
@@ -96,37 +64,44 @@
       const ratio=Math.min(1,1400/Math.max(bmp.width,bmp.height));
       source=document.createElement('canvas');source.width=Math.round(bmp.width*ratio);source.height=Math.round(bmp.height*ratio);
       source.getContext('2d').drawImage(bmp,0,0,source.width,source.height);bmp.close();renew();
-      $('#progress').innerHTML='Identificando postura no aparelho…<button class="outline" data-fit="skip">Ajustar manualmente</button>';
-      let pts;
-      try{pts=await provider.locate(source,id);}catch{}
-      if(generation!==id||!dialog.open)return;
-      prepare(pts);
-    }catch{if(id===generation){erase();open();say('Não foi possível ler a foto. Use JPG, PNG ou WebP de até 10 MB.');}}
+      const active=()=>generation===id&&dialog.open;
+      const progress=msg=>{if(active())$('#progress').textContent=msg;};
+      progress('Conferindo enquadramento e postura…');
+      let analysis;
+      try{analysis=await StudioContour.locate(source,active,progress);}
+      catch{analysis={reason:'A análise local não carregou. Confira a conexão e tente novamente.'};}
+      if(!active())return;
+      if(analysis.reason){erase();open(analysis.reason);return;}
+      model=analysis;
+      marks=anchor(model);original=structuredClone(marks);
+      await stage(true);
+    }catch{if(id===generation){erase();open('Não foi possível ler a foto. Use JPG, PNG ou WebP de até 10 MB.');}}
   }
-  function prepare(pts){
-    manual=!pts;marks=anchor(source,pts);pose=manual?null:pts;original=structuredClone(marks);
+  function count(){
     const n=reading();
     if(n>=Street.config().limit){erase();open();return;}
     Street.write('trial:'+new Date().toLocaleDateString('pt-BR'),n+1);
-    Street.track('fit',current().slice(0,3),{manual});
-    stage();
+    Street.track('fit',current().slice(0,3),{mode:'contour'});
   }
-  async function stage(){
+  async function stage(first=false){
+    remote?.close();remote=null;request?.abort();request=null;
     const id=++generation;
     sheet('Provador virtual',`<div class="pad fit-pad">
       <section class="photo-view"><div class="fit-stage"><canvas id="fit" aria-label="Comparação da foto com as peças sobrepostas"></canvas><span>Antes</span><span>Depois</span></div>
       <div class="comparison"><button data-fit="before">Antes</button><input aria-label="Comparar antes e depois" type="range" id="compare" value="${before}" min="0" max="100"><button data-fit="after">Depois</button></div>
-      <div class="row"><small>${manual?'Ajuste manual · postura não detectada ou ignorada':'Postura identificada por IA local'}<br>Simulação visual · sem garantia de caimento</small>${tool('erase-photo','Excluir foto','Trash2')}</div></section>
+      <div class="row"><small><strong id="mode">Roupa identificada por IA local</strong><br>Simulação visual · sem garantia de caimento</small>${tool('erase-photo','Excluir foto','Trash2')}</div></section>
       <section class="adjust">
+      <div id="render-mode" role="status">Encaixe de textura · sem geração externa</div>
+      <div class="local-tools">
       <div class="strip">${current().slice(0,3).map((p,i)=>`<button class="fabric" data-fit="focus" data-index="${i}" aria-pressed="${part===i}"><img alt="" src="${p.img}"><span>${Street.labels[i]}</span></button>`).join('')}</div>
       <div class="row"><select aria-label="Peça para ajustar" id="part">${current().slice(0,3).map((p,i)=>`<option value="${i}" ${part===i?'selected':''}>${p.name}</option>`).join('')}</select>
       <button data-fit="swap" class="small">${icon('RefreshCw')} Trocar</button>${tool('toggle-layer','Exibir ou ocultar peça','Eye')}</div>
-      <div class="split"><label>Escala<input type="range" min="50" max="180" id="scale"></label>
+      <small id="hint"></small><div class="split"><label>Escala<input type="range" min="50" max="180" id="scale"></label>
         <label>Largura<input type="range" min="55" max="165" id="width"></label></div>
       <details class="fine"><summary>Ajuste fino</summary>
         <div class="split"><label>Horizontal<input id="dx" type="range" min="-50" max="50"></label><label>Vertical<input id="dy" type="range" min="-70" max="70"></label></div>
         <label>Rotação<input type="range" id="turn" min="-45" max="45"></label></details>
-      <button class="revert" data-fit="reset-piece">${icon('RotateCcw')} Restaurar ajuste da peça</button>
+      <button class="revert" data-fit="reset-piece">${icon('RotateCcw')} Restaurar ajuste da peça</button></div>
       <div class="split"><button class="small" data-fit="save">${icon('Download')} Salvar</button>
       <button class="small" data-fit="share">${icon('Share2')} WhatsApp</button></div>
       <small>Salva ou compartilha somente o resultado, sem a faixa de comparação. Acessórios não entram na imagem.</small>
@@ -136,12 +111,18 @@
     try{
       const assets=await Promise.all(current().slice(0,3).map(cutout));
       if(generation!==id||!source||!$('#fit'))return;
-      layers=assets;
+      layers=[...StudioContour.material(source,model,assets),assets[2]];
+      if(first)count();
+      if(generation!==id||!source)return;
+      StudioRender.available().then(enabled=>{
+        if(enabled&&generation===id&&$('#render-mode'))renderOption(assets,id);
+      });
       dialog.querySelectorAll('[data-fit],.adjust input,.adjust select').forEach(el=>el.disabled=false);
       const canvas=$('#fit');result=document.createElement('canvas');
       canvas.width=result.width=source.width;canvas.height=result.height=source.height;
       const sync=()=>{
         const m=marks[part];
+        $('#hint').textContent=part===2?(m.visible?'Tênis: posição aproximada.':'Tênis oculto. Use o olho para ajustar o calçado manualmente.'):m.visible?'':'Peça oculta. Use o olho para mostrar.';
         $('#scale').value=m.scale*100;$('#dx').value=m.dx*100;$('#dy').value=m.dy*100;
         $('#width').value=m.width*100;$('#turn').value=m.turn;
         dialog.querySelectorAll('.fabric').forEach((button,i)=>{
@@ -161,7 +142,7 @@
         before=btn.dataset.fit==='before'?100:0;$('#compare').value=before;paintComparison();
       };
       let drag;
-      canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,...{dx:marks[part].dx,dy:marks[part].dy}};};
+      canvas.onpointerdown=e=>{if(remote||request||!marks[part].visible)return;canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,...{dx:marks[part].dx,dy:marks[part].dy}};};
       canvas.onlostpointercapture=()=>drag=null;
       canvas.onpointermove=e=>{
         if(!drag)return;
@@ -169,89 +150,58 @@
         marks[part].dy=clamp(drag.dy+(e.clientY-drag.y)/canvas.clientHeight,-.7,.7);sync();
       };
       sync();
-    }catch{say('Imagem da peça indisponível. Feche e abra novamente.');}
+    }catch{if(generation===id){erase();open('Imagem da peça indisponível. Tente novamente.');}}
   }
-  // Sample two segments per leg instead of stretching the waist to the ankle span.
-  function drawLegs(ctx,m,texture){
-    const half=texture.width/2, height=texture.height;
-    m.legs.forEach(([hip,knee,foot],i)=>{
-      for(const [start,end,sy,sh,pad] of [[hip,knee,0,.55,.2],[knee,foot,.54,.46,.02]]){
-        const len=Math.hypot(end.x-start.x,end.y-start.y);
-        ctx.save();
-        ctx.translate(start.x-m.x,start.y-m.y);
-        ctx.rotate(-Math.atan2(end.x-start.x,end.y-start.y));
-        const width=m.w*(sy===0 ? .68 : .64);
-        ctx.drawImage(texture,i*half,sy*height,half,sh*height,-width*(i ? .59 : .41),-pad*len,width,(1.06+pad)*len);
-        ctx.restore();
-      }
-    });
-  }
-  // Pivot only the sleeves of the flat-lay shirts; leave the chest print intact.
-  function drawShirt(ctx,m,texture){
-    const w=m.w,h=m.h;
-    const paint=()=>ctx.drawImage(texture,-w/2,-h/2,w,h);
-    const arms=m.arms.map(([shoulder,elbow],i)=>{
-      const side=i?1:-1;
-      const dx=elbow.x-shoulder.x,dy=elbow.y-shoulder.y;
-      const raised=elbow.visible>.6&&side*dx>Math.max(.24*w,dy*.95);
-      if(raised){
-        const length=clamp(Math.hypot(dx,dy)*.64,w*.25,w*.39);
-        const sleeve=h*.21;
-        ctx.save();ctx.translate(side*w*.26,-h*.407);
-        ctx.rotate(Math.atan2(dy,dx)-m.angle);
-        ctx.beginPath();
-        ctx.roundRect(-w*.07,-sleeve*.5,length+w*.10,sleeve,[sleeve*.35,2,2,sleeve*.30]);
-        ctx.clip();
-        // Use inner fabric so the angled edge of the flat photograph doesn't leave gaps.
-        ctx.drawImage(texture,texture.width*.35,texture.height*.5,texture.width*.3,texture.height*.32,
-          -w*.07,-sleeve*.5,length+w*.10,sleeve);
-        ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(length+w*.01,-sleeve*.5,2,sleeve);
-        ctx.restore();
-      }
-      return raised;
-    });
-    const left=arms[0]?-.303:-.5,right=arms[1] ? .303 : .5;
-    ctx.save();ctx.beginPath();ctx.rect(left*w,-h*.5,(right-left)*w,h);
-    ctx.clip();paint();ctx.restore();
-  }
-  // Restore visible face and hands after layering. Landmarks are never persisted.
-  function foreground(ctx){
-    if(!pose)return;
-    const nose=pose[0],span=original[0].w/1.65;
-    ctx.save();ctx.beginPath();
-    if(nose.visible>.6){
-      const r=clamp(Math.abs(pose[8].x-pose[7].x)*.66,span*.19,span*.37);
-      ctx.ellipse(nose.x,nose.y,r,r*1.35,0,0,Math.PI*2);
-    }
-    for(const [wrist,finger] of [[15,19],[16,20]]){
-      const a=pose[wrist],b=pose[finger];
-      if(a.visible<.76||b.visible<.76)continue;
-      const x=(a.x+b.x)/2,y=(a.y+b.y)/2;
-      ctx.moveTo(x,y);
-      ctx.ellipse(x,y,Math.max(span*.09,Math.hypot(a.x-b.x,a.y-b.y)*.69),span*.083,Math.atan2(b.y-a.y,b.x-a.x),0,Math.PI*2);
-    }
-    ctx.clip();ctx.drawImage(source,0,0);ctx.restore();
+  function renderOption(assets,id){
+    const panel=$('#render-mode');
+    panel.innerHTML=`<details><summary>Gerar foto realista · IA 2K</summary>
+      <p>Usa a foto original e as três peças, sem ajustes manuais. A FASHN apaga a entrada ao concluir (limpeza de segurança em até 24 h) e disponibiliza o resultado por 60 minutos. Registra parâmetros técnicos. Fechar não cancela um envio já iniciado.</p>
+      <label class="consent"><input type="checkbox" id="send-ok">Autorizo enviar minha foto e o look à FASHN para esta geração.</label>
+      <button class="primary" id="generate" disabled>Gerar uma foto</button></details>`;
+    $('#send-ok').onchange=e=>$('#generate').disabled=!e.target.checked;
+    $('#generate').onclick=async()=>{
+      if(!$('#send-ok').checked||request||generation!==id)return;
+      request=new AbortController();
+      $('.local-tools').hidden=true;
+      panel.textContent='Gerando a foto em alta definição…';
+      try{
+        const img=await StudioRender.run(source,assets,request.signal);
+        if(generation!==id){img.close();return;}
+        remote=img;
+        $('#mode').textContent='Simulação com IA · FASHN';
+        panel.innerHTML='<button class="outline" id="back-local">Voltar ao encaixe local</button>';
+        $('#back-local').onclick=()=>stage();
+        before=0;$('#compare').value=0;
+        Street.track('render',current().slice(0,3));
+        draw();
+      }catch{
+        if(generation===id){
+          $('.local-tools').hidden=false;
+          panel.textContent='Não recebi o resultado. Mantive a prévia local e não reenviei sua foto.';
+        }
+      }finally{if(generation===id)request=null;}
+    };
   }
   function draw(){
     if(!source||!result||!$('#fit'))return;
     const w=source.width,h=source.height,ctx=result.getContext('2d');
-    ctx.drawImage(source,0,0);
-    for(const i of [1,2,0]){
+    ctx.drawImage(remote||source,0,0,w,h);
+    if(!remote)for(const i of [1,0,2]){
       const m=marks[i];if(!m.visible)continue;
-      for(const [j,pt] of (m.feet||[m]).entries()){
-        ctx.save();ctx.translate(pt.x+w*m.dx,pt.y+h*m.dy);
-        const flip=pt.flip??(j===1);
-        ctx.rotate(m.angle+m.turn*Math.PI/180);ctx.scale((flip?-1:1)*m.scale*m.width,m.scale);
-        if(m.legs)drawLegs(ctx,m,layers[i]);
-        else if(m.arms)drawShirt(ctx,m,layers[i]);
-        else {
-          const width=pt.length||m.w;
-          ctx.drawImage(layers[i],-width/2,-m.h*(pt.length ? .5 : m.feet ? .28 : .5),width,m.h);
-        }
+      for(const pt of m.feet||[m]){
+        ctx.save();
+        // Never let a manual adjustment put clothing over the face.
+        const top=Math.max(model.p[0].y,(model.neck.y+model.p[0].y)/2);
+        ctx.beginPath();ctx.rect(0,top,w,h-top);ctx.clip();
+        ctx.translate(pt.x+w*m.dx,pt.y+h*m.dy);
+        ctx.rotate(m.turn*Math.PI/180);ctx.scale((pt.flip?-1:1)*m.scale*m.width,m.scale);
+        if(m.feet){
+          const height=pt.width*layers[i].height/layers[i].width;
+          ctx.drawImage(layers[i],-pt.width/2,-height,pt.width,height);
+        }else ctx.drawImage(layers[i],-pt.x,-pt.y);
         ctx.restore();
       }
     }
-    foreground(ctx);
     paintComparison();
   }
   function paintComparison(){
@@ -267,7 +217,13 @@
   async function exportPhoto(share){
     if(!result)return;
     const id=generation;
-    const blob=await new Promise(done=>result.toBlob(done,'image/jpeg',.93));
+    let output=result;
+    if(remote){
+      output=document.createElement('canvas');output.width=remote.width;output.height=remote.height;
+      output.getContext('2d').drawImage(remote,0,0);
+    }
+    const blob=await new Promise(done=>output.toBlob(done,'image/jpeg',.93));
+    if(output!==result)output.width=output.height=0;
     if(id!==generation||!blob)return;
     const file=new File([blob],'r-street-simulacao.jpg',{type:blob.type});
     if(share&&navigator.canShare?.({files:[file]})){
@@ -282,7 +238,6 @@
     const a=e.target.closest('button');if(!a)return;
     const action=a.dataset.fit;
     if(action==='album'||action==='camera')$('#'+action)?.click();
-    if(action==='skip'&&source){generation++;prepare();}
     if(action==='swap'){result=null;swap(part,true);}
     if(action==='erase'||a.dataset.act==='erase-photo'){erase();open();say('Foto excluída do provador.');}
     if(action==='save'||action==='share')exportPhoto(action==='share');

@@ -60,7 +60,7 @@
    const metrics=[['Looks exibidos',list('look').length],['Fotos experimentadas',fit.length],['Looks no carrinho',n],
    ['Vendas simuladas',sales.length],['Receita simulada',cash(revenue)],['Ticket médio',sales.length?cash(Math.round(revenue/sales.length)):'—'],
    ['Conversão do carrinho',n?(100*list('cart').filter(ev=>sales.some(s=>s.order===ev.at)).length/n).toFixed(1)+'%':'—'],
-   ['Margem bruta simulada',incomplete?'Falta custo':sales.length?cash(revenue-cost):'—'],['Gasto com IA externa','US$ 0,00']];
+   ['Margem bruta simulada',incomplete?'Falta custo':sales.length?cash(revenue-cost):'—'],['Fotos externas recebidas',list('render').length]];
    panel.innerHTML=heading('Visão geral','Atividade local · até 500 eventos recentes. Vendas simuladas consideram apenas a última seleção completa por checkout, sem taxas e frete.')+
      `<div class="row"><div class="sizes">${[['Hoje',1],['7 dias',7],['Histórico',0]].map(([t,id])=>`<button class="small" aria-pressed="${period===id}" data-action="period" data-id="${id}">${t}</button>`).join('')}</div>
       <button class="small" data-action="report"><svg aria-hidden="true"><use href="studio-icons.svg#Download"/></svg>Exportar CSV</button></div>
@@ -76,7 +76,7 @@
      ${button('Conferir estoque','inventory')}
      <h2>Sem venda simulada no período</h2><p>${items.filter(p=>!sales.some(e=>e.ids.includes(p.id))).map(p=>p.name).join(' · ')||'Nenhuma peça'}</p>
      <h2>Operação local</h2><p>${list('error').length} erro(s) de página detectado(s) neste navegador. Sem envio de registros ou monitoramento em segundo plano.</p>
-     <p>Projeção para ${fit.length} fotos com três peças em FASHN Max Fast 1K: US$ ${(Math.round(fit.length*22.5)/100).toFixed(2)}. Nenhuma chamada realizada.</p>
+     <p>Encaixe local gratuito. Se cada uma das ${fit.length} provas usasse FASHN Max Quality 2K: US$ ${(fit.length*.15).toFixed(2)}. Projeção por look completo, não é uma fatura.</p>
      <p>Fidelidade fictícia · ${sales.reduce((n,s)=>n+(s.points||0),0)} pontos simulados. Sem resgate ou valor financeiro.</p>`;
  }
  function controls(){

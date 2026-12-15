@@ -4,6 +4,7 @@
   "buildCommand": null,
   "installCommand": "echo static-preview-only",
   "cleanUrls": false,
+  "functions": {"api/try-on.js":{"maxDuration":120}},
   "routes": [
     {
       "src": "/(.*)",
@@ -17,6 +18,10 @@
         "X-Frame-Options": "DENY"
       },
       "continue": true
+    },
+    {
+      "src": "^/api/try-on$",
+      "dest": "/api/try-on.js"
     },
     {
       "src": "^/(?:api|rest|admin)(?:/.*|\\.html)?$",
