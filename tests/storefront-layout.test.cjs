@@ -4,6 +4,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+test('shared storefront, admin and Studio scripts parse in full', () => {
+  for (const file of ['rstreet-tracking.js','studio-admin.js','studio-entry.js','studio-core.js','studio-fitting.js','studio-contour.js','studio.js']) {
+    new vm.Script(read(file), { filename: file });
+  }
+});
 function load(file, start, end, scope) {
   const source = read(file), from = source.indexOf(start), to = source.indexOf(end, from + start.length);
   assert.ok(from >= 0 && to > from, file);
@@ -33,6 +38,29 @@ test('home rejects executable, credentialed and malformed campaign or highlight 
   assert.equal(scope.safeSiteUrl('/banner.png'), 'https://www.rstreet.com.br/banner.png');
   assert.equal(scope.safeSiteUrl('https://cdn.example/banner.png?x=1'), 'https://cdn.example/banner.png?x=1');
   assert.equal(scope.safeThemeLink({ botao_link: 'javascript:bad', slug: 'verao & sol' }), 'catalogo.html?campanha=verao%20%26%20sol');
+});
+
+test('highlights support both image formats without accepting unsafe sources', () => {
+  const {scope}=homeScope();
+  const media=scope.getHighlightMediaList({
+    midias:[{url:'javascript:alert(1)'}],imagem_url:'/front.jpg',
+    imagens:['/front.jpg',{url:'/side.png'},'data:text/html,blocked','/clip.mp4']
+  });
+  assert.deepEqual(Array.from(media, m=>[new URL(m.url).pathname,m.tipo]),[
+    ['/front.jpg','image'],['/side.png','image'],['/clip.mp4','video']
+  ]);
+  const modern=scope.getHighlightMediaList({midias:[{url:'/new.jpg'}],imagens:['/old.jpg']});
+  assert.equal(modern.length,1);
+  assert.equal(modern[0].url,'https://www.rstreet.com.br/new.jpg');
+});
+
+test('a sold-out colour cannot be the sole reason for listing a product on sale', () => {
+  const scope=vm.createContext({getCatalogGroupPrice:g=>g,getCatalogColorGroups:p=>p});
+  load('catalogo.html','function getProductDiscountValue(', 'function renderShowcaseCard(', scope);
+  const groups=[{estoque:0,preco:40,preco_antigo:100},{estoque:3,preco:100}];
+  assert.equal(scope.getProductDiscountValue({id:groups}),0);
+  groups[1].preco_antigo=120;
+  assert.equal(scope.getProductDiscountValue({id:groups}),20);
 });
 
 test('home uses responsive image sources without cropping and can recover from a failed image', () => {

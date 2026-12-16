@@ -1,0 +1,2 @@
+# Keep the exact bytes checked by the admin script's integrity attribute.
+/vendor-xlsx-0.20.3.min.js text eol=lf

@@ -1,0 +1,34 @@
+:host{display:block;color:#f0f0f0;font:14px/1.5 Inter,Arial,sans-serif;color-scheme:dark;--accent:#dfbd80}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.actions,#sections,.row,.stats,.actions>div{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.actions,.row{justify-content:space-between}
+.actions{padding:0 0 12px}
+#state,#notice{font-weight:600;color:var(--accent)}
+#notice:not(:empty){padding:8px 0 16px}
+#sections,.stats,.row{padding:14px 0;border-bottom:1px solid #353535}
+button,select,input{padding:10px 14px;font:inherit;min-height:42px;color:inherit;background:#212122;border:1px solid #454545;border-radius:4px;max-width:100%}
+button{font-weight:600;cursor:pointer}
+button:hover,[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+[data-act=save],[data-act=add]{background:var(--accent);color:#121212!important}
+:disabled,:host([aria-busy]) button{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid #75b1ff;outline-offset:2px}
+h2{margin:20px 0 10px;font-size:22px}
+h3{margin:24px 0 8px}
+label{display:flex;align-items:center;gap:10px;min-height:40px;flex-wrap:wrap;margin:5px 0}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);min-height:0}
+input[type=number]{width:116px}
+input[type=search]{flex:1;min-width:140px;max-width:460px}
+.info{flex:1;min-width:130px;overflow-wrap:anywhere}
+small,p,.stats{color:#bebebe}
+p{margin:10px 0 14px}
+.stats>div{flex:1;min-width:105px}
+.stats strong{display:block;font-size:26px;color:var(--accent)}
+img{width:64px;height:78px;object-fit:contain;background:white;border-radius:4px}
+.look{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end}
+.look select,.look img{width:100%}
+.look img{height:auto;aspect-ratio:1;max-height:226px}
+.item label{font-size:13px}
+@media(max-width:720px){input,select{font-size:16px}#sections{gap:5px}button{font-size:13px;padding:9px}
+ .look:has(select){display:block}.item .info{min-width:calc(100% - 80px)}
+ .item{align-items:start}.item label:has(.cost){display:grid}.look{gap:6px}}

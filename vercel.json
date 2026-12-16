@@ -32,8 +32,17 @@
       },
       "continue": true
     },
+    {
+      "src": "^/studio\\.html$",
+      "headers": {
+        "Cache-Control": "private, no-store",
+        "Referrer-Policy": "no-referrer",
+        "Content-Security-Policy": "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://sbjgdtcmhqskgvymmawg.supabase.co; connect-src 'self' https://rstreet-backend.onrender.com; frame-src 'none'; worker-src 'self' blob:"
+      },
+      "continue": true
+    },
     { "src": "^/$", "dest": "/api/manutencao" },
-    { "src": "^/(?:index|catalogo|produto|carrinho|checkout|sobre)\\.html$", "dest": "/api/manutencao" },
+    { "src": "^/(?:index|catalogo|produto|carrinho|checkout|sobre|studio)\\.html$", "dest": "/api/manutencao" },
     { "src": "^/produto/[^/]+/?$", "dest": "/api/manutencao" },
     { "handle": "filesystem" },
     { "src": "^/sitemap\\.xml$", "dest": "/api/sitemap" },

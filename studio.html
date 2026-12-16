@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://rstreet-backend.onrender.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#101011">
+<title>Monte seu look | R Street Studio</title>
+<link rel="icon" href="favicon-48.png">
+<link rel="stylesheet" href="preview-fonts.css">
+<link rel="stylesheet" href="studio.css">
+<script defer src="studio-core.js"></script>
+<script defer src="studio.js"></script>
+<script defer src="studio-contour.js"></script>
+<script defer src="studio-fitting.js"></script>
+<link rel="stylesheet" href="dswai-credit.css">
+</head>
+<body>
+<header><div class="bar">
+ <a href="catalogo.html" class="logo"><img src="studio-logo.webp" width="53" height="53" alt="R Street"></a>
+ <nav aria-label="Studio">
+  <a href="studio.html" aria-current="page">Monte seu look</a>
+  <button data-act="try">Provador virtual</button>
+  <a href="catalogo.html">Catálogo</a>
+ </nav>
+ <div class="tools">
+  <button data-act="favorites" aria-label="Looks favoritos" title="Looks favoritos"><svg><use href="studio-icons.svg#Heart"/></svg></button>
+  <a href="carrinho.html" aria-label="Carrinho" title="Carrinho"><svg><use href="studio-icons.svg#ShoppingBag"/></svg><span id="badge">0</span></a>
+ </div>
+</div></header>
+<main id="studio"><p role="status">Consultando a seleção da loja…</p></main>
+<footer><span>R Street · Simulação visual, sem garantia de caimento</span><a href="catalogo.html">Voltar ao catálogo</a></footer>
+<div class="dswai-credit">
+  <a href="https://dswai-portfolio.vercel.app/" target="_blank" rel="noopener noreferrer">Desenvolvido por <strong><img src="dswai.svg" width="26" height="20" alt="">DSWAI</strong></a>
+  <a href="https://wa.me/5519989089193" aria-label="WhatsApp da DSWAI: (19) 98908-9193" target="_blank" rel="noopener noreferrer">(19) 98908-9193</a>
+</div>
+<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+<div role="status" id="toast"></div>
+</body></html>

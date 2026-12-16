@@ -25,7 +25,7 @@ test('maintenance covers storefront links but preserves existing orders and admi
   const routes = config.routes.filter(route => route.dest === '/api/manutencao');
   for (const route of routes) assert.ok(config.routes.indexOf(route) < filesystemIndex);
   const matches = page => routes.some(route => new RegExp(route.src).test(page));
-  for (const page of ['/', '/index.html', '/catalogo.html', '/produto.html', '/produto/30', '/carrinho.html', '/checkout.html', '/sobre.html']) assert.ok(matches(page));
+  for (const page of ['/', '/index.html', '/catalogo.html', '/produto.html', '/produto/30', '/carrinho.html', '/checkout.html', '/sobre.html', '/studio.html']) assert.ok(matches(page));
   for (const page of ['/admin.html', '/acompanhar.html', '/confirmacao.html', '/politica.html', '/api/public-config', '/hero-catalogo-pc.webp']) assert.ok(!matches(page));
   assert.ok(!(config.redirects || []).some(route => route.source === '/'));
   assert.equal(config.functions['api/manutencao.js'].includeFiles, 'manutencao.html');

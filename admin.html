@@ -72,6 +72,7 @@
   }
   .topbar-title { font-size:18px;font-weight:600; }
   .topbar-actions { display:flex;gap:10px;align-items:center; }
+  #adminSidebar:has(#studioNav.active) ~ #adminMain .topbar-actions button:not(:last-child) {display:none;}
   .btn { padding:9px 18px;border-radius:3px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all 0.2s;font-family:'Inter',sans-serif;letter-spacing:0.5px; }
   .btn-gold { background:var(--gold);color:var(--bg); }
   .btn-gold:hover { background:var(--gold-d);color:var(--white); }
@@ -506,6 +507,7 @@
     <div class="nav-section-title">Menu</div>
     <button class="nav-item active" onclick="showTab('dashboard')"><span class="nav-icon">📊</span> Dashboard</button>
     <button class="nav-item" onclick="showTab('produtos')"><span class="nav-icon">👕</span> Produtos</button>
+    <button class="nav-item" id="studioNav" onclick="showTab('studio')"><span class="nav-icon" aria-hidden="true">✦</span> R Street Studio</button>
     <button class="nav-item" onclick="showTab('importar')"><span class="nav-icon">📥</span> Importar</button>
     <button class="nav-item" onclick="showTab('pedidos')"><span class="nav-icon">🧾</span> Pedidos <span id="badge-pedidos" style="margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;display:none">0</span></button>
     <button class="nav-item" onclick="showTab('avaliacoes')"><span class="nav-icon">★</span> Avaliações <span id="badge-avaliacoes" style="margin-left:auto;background:var(--gold);color:#111;font-size:10px;font-weight:800;padding:2px 7px;border-radius:10px;display:none">0</span></button>
@@ -544,6 +546,9 @@
   <!-- CONTENT -->
   <div class="content">
     <div id="alertArea"></div>
+    <div id="tab-studio" style="display:none">
+      <studio-admin></studio-admin>
+    </div>
 
     <!-- ─── DASHBOARD ─── -->
     <div id="tab-dashboard">
@@ -3371,7 +3376,7 @@ async function saveTemaSite() {
   } finally { temaSaving = false; editor.inert = false; button.disabled = false; }
 }
 
-const tabs = { dashboard:'Dashboard', produtos:'Produtos', importar:'Importar Produtos', pedidos:'Pedidos', avaliacoes:'Avaliações', metricas:'Métricas', temas:'Temas do Site', config:'Configurações' };
+const tabs = { dashboard:'Dashboard', produtos:'Produtos', studio:'R Street Studio', importar:'Importar Produtos', pedidos:'Pedidos', avaliacoes:'Avaliações', metricas:'Métricas', temas:'Temas do Site', config:'Configurações' };
 function showTab(name) {
   if (adminMediaUploading || homeHighlightsSaving || temaSaving) return toast('Aguarde o envio ou salvamento antes de trocar de área.', 'info');
   Object.keys(tabs).forEach(t => {
@@ -3384,6 +3389,10 @@ function showTab(name) {
     if (label.includes(normalizedName)) b.classList.add('active');
   });
   document.getElementById('topbarTitle').textContent = tabs[name] || name;
+  if(name==='studio' && !document.getElementById('adminMain').hasAttribute('inert')) {
+    import('./studio-admin.js').then(() => document.querySelector('studio-admin').open())
+      .catch(() => toast('Não foi possível carregar o Studio. Tente novamente.', 'error'));
+  }
   if (name === 'pedidos') {
     // Só carrega se ainda não carregou
     if (!allPedidos.length) loadPedidos();

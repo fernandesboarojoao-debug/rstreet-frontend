@@ -435,7 +435,7 @@
   @media(min-width:901px) {
     body > nav { padding-block:7px; }
     .breadcrumb { padding-block:9px; }
-    .product-page { column-gap:40px; row-gap:36px; }
+    .product-page { column-gap:36px; row-gap:24px; }
     .product-name { font-size:40px; letter-spacing:0; overflow-wrap:anywhere; }
     .product-details { grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:24px 48px; border-top:1px solid var(--border); padding-top:32px; align-items:start; }
     .product-details .divider { display:none; }
@@ -452,12 +452,25 @@
     .product-info .product-ref { margin-bottom:12px; }
     .product-info .price-block { padding:16px 0; border:0; border-block:1px solid var(--border); background:none; border-radius:0; margin:16px 0 10px; }
     .product-info .price-current { font-size:42px; }
-    .product-info .stock-info { margin-bottom:20px; }
+    .product-info .stock-info { margin-bottom:14px; }
+    .product-info .colors-grid,.product-info .sizes-grid { margin-bottom:12px; }
+    .product-info .section-label { margin-bottom:8px; }
+    .product-info .size-choice-head { align-items:center; margin-bottom:8px; }
+    .product-info .size-choice-head .section-label { margin:0; }
+    .product-info .product-qty-row { margin:12px 0; }
     .product-info .product-buy-panel { padding:0; background:none; border:0; margin:0; }
     .size-choice-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
     .size-guide-inline { display:inline-block; background:none; border:0; color:var(--gold); font:inherit; font-size:13px; text-decoration:underline; padding:6px 0; cursor:pointer; }
     .product-details .size-guide-mobile { display:none; }
-    .product-info .product-actions { gap:8px; }
+    .product-info .product-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .product-info .product-actions > * { min-width:0; min-height:44px; padding-inline:8px; text-align:center; justify-content:center; overflow-wrap:anywhere; }
+    .product-info .product-actions #btnCarrinho,
+    .product-info .product-actions a[href^="studio.html"]:not(:has(+ a[href^="studio.html"])):first-of-type { grid-column:1 / -1; }
+    .product-info .product-actions .btn-secondary-act { text-decoration:none; font-size:13px; }
+    .product-info .product-actions #wppBtn { font-size:13px; letter-spacing:0; }
+    @media(max-width:1100px) {
+      .product-info .product-actions #wppBtn { font-size:12px; text-transform:none; }
+    }
     .product-details:not(:has(.product-accordion)) { grid-template-columns:minmax(0,1fr); gap:16px; }
     .product-details:not(:has(.product-accordion)) .product-facts-column { grid-column:1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:32px; align-items:start; }
     .product-details:not(:has(.product-accordion)) .product-description-column { grid-row:2; }
@@ -468,6 +481,7 @@
 <script src="rstreet-menu.js" defer></script>
 <link rel="stylesheet" href="rstreet-shipping.css">
 <script src="rstreet-shipping.js"></script>
+<link rel="stylesheet" href="dswai-credit.css">
 </head>
 <body>
 
@@ -529,6 +543,10 @@
   <div class="footer-logo">R<span>.</span>Street</div>
   <div class="footer-copy">© 2024 R Street Moda Masculina · São José do Rio Pardo - SP</div>
 </footer>
+<div class="dswai-credit">
+  <a href="https://dswai-portfolio.vercel.app/" target="_blank" rel="noopener noreferrer">Desenvolvido por <strong><img src="dswai.svg" width="26" height="20" alt="">DSWAI</strong></a>
+  <a href="https://wa.me/5519989089193" aria-label="WhatsApp da DSWAI: (19) 98908-9193" target="_blank" rel="noopener noreferrer">(19) 98908-9193</a>
+</div>
 
 <div class="toast-wrap" id="toastWrap"></div>
 
@@ -910,6 +928,7 @@ function renderProduct() {
             style="background:var(--gold);color:var(--black);border:none;font-size:15px;font-weight:700;letter-spacing:1px;padding:16px 28px;border-radius:3px;cursor:${addDisabled ? 'not-allowed' : 'pointer'};transition:all 0.25s;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;${addDisabled ? 'opacity:0.45;' : ''}">
             <span style="font-size:20px">🛒</span> ${addText}
           </button>
+          <div style="display:contents" data-studio-actions data-id="${Number(product.id)}" data-color="${escapeAttr(selectedColor||'')}" data-size="${escapeAttr(selectedSize||'')}"></div>
           <a id="wppBtn" href="${buildWppLink()}" target="_blank" rel="noopener noreferrer" class="btn-wpp">
             <span style="font-size:20px">💬</span> Pedir pelo WhatsApp
           </a>
@@ -1844,5 +1863,6 @@ setInterval(() => {
 }, 45000);
 </script>
 <script src="rstreet-cart-drawer.js"></script>
+<script defer src="studio-entry.js"></script>
 </body>
 </html>
